@@ -5,7 +5,13 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-CHECKS = ["forbidden_words.py", "identity_check.py", "large_files.py", "secrets_scan.py"]
+CHECKS = [
+    "forbidden_words.py",
+    "identity_check.py",
+    "large_files.py",
+    "secrets_scan.py",
+    "real_text_check.py",
+]
 
 
 def main() -> int:

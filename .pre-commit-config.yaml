@@ -24,6 +24,10 @@ repos:
         entry: uv run python scripts/checks/identity_check.py
         language: system
         files: ^(data|eval|tests)/
+      - id: real-text
+        name: no real dataset text
+        entry: uv run python scripts/checks/real_text_check.py
+        language: system
       - id: large-files
         name: no files over 5 MB
         entry: uv run python scripts/checks/large_files.py

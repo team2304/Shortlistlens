@@ -12,3 +12,28 @@ node_modules/
 .next/
 *.sqlite
 *.db
+
+# Real public datasets: fetched by scripts/data/, never committed (ADR-006)
+data/external/
+*.parquet
+
+# Local databases, logs and personal settings (security review L2)
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.log
+.envrc
+.coverage
+
+# Documents are ignored except synthetic ones made for tests and evaluation
+*.pdf
+*.docx
+!data/synthetic/**/*.pdf
+!data/synthetic/**/*.docx
+!eval/datasets/**/*.pdf
+!eval/datasets/**/*.docx
+!tests/fixtures/**/*.pdf
+!tests/fixtures/**/*.docx
