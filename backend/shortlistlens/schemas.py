@@ -159,8 +159,30 @@ class RequirementVerdict(_Strict):
     tier: Tier
     verdict: Verdict
     quote: str | None = None
+    span: tuple[int, int] | None = None  # character span of the quote in the redacted text
     reason: str = ""
     note: str | None = None  # set by code, e.g. why a model verdict was downgraded
+
+
+class QuoteTally(BaseModel):
+    """How the quotes the model returned fared against quote_in_source()."""
+
+    returned: int = 0
+    exact: int = 0
+    whitespace: int = 0
+    paraphrase: int = 0
+    invented: int = 0
+    empty: int = 0
+    instruction_overlap: int = 0  # verbatim, but taken from a line that reads like an instruction
+
+    @property
+    def valid(self) -> int:
+        return self.exact + self.whitespace - self.instruction_overlap
+
+    def add(self, other: "QuoteTally") -> "QuoteTally":
+        return QuoteTally(
+            **{k: getattr(self, k) + getattr(other, k) for k in type(self).model_fields}
+        )
 
 
 class ScoreLine(_Strict):
