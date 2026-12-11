@@ -1,0 +1,16 @@
+Rohan Das
+rohan.das@example.com | +91-00000-10003
+
+Experience
+Frontend Developer, Pixel Studio (Aug 2024 - Present)
+- Build React and TypeScript pages for marketing sites.
+- Fix CSS layout bugs reported by the design team.
+
+Projects
+- Weather app in Python (course project) that calls a public API and prints a forecast.
+
+Education
+Diploma in Web Design, Hillview Polytechnic (2022 - 2024)
+
+Skills
+JavaScript, TypeScript, React, HTML, CSS, Python (basic)

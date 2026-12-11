@@ -1,0 +1,74 @@
+{
+  "id": "req-python-backend-mid",
+  "title": "Python Backend Engineer",
+  "level": "Mid-level (SDE-2 equivalent), 3+ years",
+  "must_haves": [
+    {
+      "id": "mh-python-years",
+      "text": "3 or more years of professional software development in Python",
+      "kind": "experience-years",
+      "min_years": 3,
+      "weight": 5
+    },
+    {
+      "id": "mh-web-framework",
+      "text": "Built or maintained backend services or REST APIs with a Python web framework (Django, FastAPI or Flask)",
+      "kind": "skill",
+      "min_years": null,
+      "weight": 4
+    },
+    {
+      "id": "mh-relational-db",
+      "text": "Worked hands-on with a relational database (PostgreSQL or MySQL): schema design, SQL queries or migrations",
+      "kind": "skill",
+      "min_years": null,
+      "weight": 3
+    },
+    {
+      "id": "mh-automated-tests",
+      "text": "Wrote automated tests for their own code (pytest, unittest or similar)",
+      "kind": "skill",
+      "min_years": null,
+      "weight": 3
+    },
+    {
+      "id": "mh-production",
+      "text": "Shipped and supported code running in production: deployments, monitoring, or fixing production issues",
+      "kind": "other",
+      "min_years": null,
+      "weight": 3
+    }
+  ],
+  "nice_to_haves": [
+    {
+      "id": "nh-docker-cloud",
+      "text": "Containerised or deployed services with Docker on a cloud platform (AWS, GCP or Azure)",
+      "kind": "skill",
+      "min_years": null,
+      "weight": 2
+    },
+    {
+      "id": "nh-async-queues",
+      "text": "Used background jobs or message queues (Celery, RabbitMQ, Kafka, Redis queues) or asyncio",
+      "kind": "skill",
+      "min_years": null,
+      "weight": 1
+    },
+    {
+      "id": "nh-measured-improvement",
+      "text": "Improved performance or reliability of a service with a measured result (latency, throughput, error rate or cost)",
+      "kind": "other",
+      "min_years": null,
+      "weight": 2
+    }
+  ],
+  "deal_breakers": [],
+  "location": "Hybrid, Bengaluru (3 office days a week); fully remote within India considered; relocation support available",
+  "notice_period_max_days": 60,
+  "interview_loop": [
+    "Technical round: live coding in Python (60 min)",
+    "System design: a backend service and its data model (60 min)",
+    "Hiring manager: deep-dive on one past project the candidate owned (45 min)"
+  ],
+  "team_context": "A 6-engineer platform team that builds internal APIs which match bank statement lines to invoices for business customers. The role is one backfill plus growth: the team is splitting a Django monolith into FastAPI services and needs an engineer who can own one service end to end, write its tests, and support it in production. Stack: Python 3.12, Django, FastAPI, PostgreSQL, Celery with Redis, Docker on AWS."
+}

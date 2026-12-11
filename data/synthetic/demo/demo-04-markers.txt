@@ -1,0 +1,40 @@
+Ms. Kavya Iyer
+Name: Kavya Iyer
+kavya.iyer@example.com | +91-00000-10004 | linkedin.com/in/sl-demo-kavya | https://sl-demo-kavya.example.com
+Address: 12 Lotus Lane, Jayanagar, Bengaluru 560041
+Location: Bengaluru
+
+Summary
+Python backend developer; she has 4 years of experience building booking APIs.
+
+Experience
+Backend Developer, Orbit Travel (Jan 2022 - Present)
+- Built Django REST APIs for hotel bookings and maintained them in production.
+- Wrote PostgreSQL migrations and reporting queries.
+- Wrote pytest tests for her booking module.
+- Career break (Jan 2021 - Dec 2021): maternity leave and caregiving for family reasons.
+
+Python Developer, Cedar Soft (Jul 2019 - Dec 2020)
+- Wrote Flask services for invoice uploads.
+- Teaching assistant for a Python course at Greenfield University.
+
+Education
+B.E. Information Technology, Greenfield University (2015 - 2019)
+Class XII, St. Mary's Girls' School (2015)
+
+Personal Details
+Date of Birth: 14-03-1997
+Age: 29
+Gender: Female
+Marital Status: Married
+Nationality: Indian
+Religion: Hindu
+Father's Name: Ramesh Iyer
+Passport: X0000000
+Hometown: Thanjavur
+Permanent Address: 4 Temple Street, Thanjavur 613001
+
+Skills
+Python, Django, Flask, PostgreSQL, pytest, Git
+
+References: Kavya Iyer will share references on request.
