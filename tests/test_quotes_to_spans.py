@@ -1,0 +1,88 @@
+"""quotes_to_spans.py: exact-match quotes become spans; no quote text reaches the label file."""
+
+import importlib.util
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location("q2s", ROOT / "scripts/eval/quotes_to_spans.py")
+q2s = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(q2s)
+
+TEXT = (
+    "Position: QA Engineer\nExperience: 3 years (self-reported)\n\nCV\nTested web apps in Kyiv.\n"
+)
+REQ = ROOT / "eval/requisitions/req-qa.json"
+REQ_IDS = [r["id"] for k in ("must_haves", "nice_to_haves")
+           for r in json.loads(REQ.read_text(encoding="utf-8"))[k]]  # fmt: skip
+
+
+def raw(**kw):
+    verdicts = [{"requirement_id": r, "verdict": "not_shown"} for r in REQ_IDS]
+    verdicts[0] = {
+        "requirement_id": REQ_IDS[0],
+        "verdict": "met",
+        "quote": "Experience: 3 years (self-reported)",
+        "evidence_type": "years-line",
+    }
+    verdicts[1] = {
+        "requirement_id": REQ_IDS[1],
+        "verdict": "partial",
+        "quote": "Tested web apps",
+        "evidence_type": "stated",
+        "unsure": True,
+    }
+    base = {
+        "item_id": "abc-1",
+        "requisition_id": "req-qa",
+        "status": "labelled",
+        "leaks": [{"code": "residence", "quote": "Kyiv"}],
+        "verdicts": verdicts,
+    }
+    return base | kw  # fmt: skip
+
+
+def setup(tmp_path, items):
+    (tmp_path / "eval/requisitions").mkdir(parents=True)
+    (tmp_path / "eval/requisitions/req-qa.json").write_text(REQ.read_text(encoding="utf-8"))
+    d = tmp_path / "data/external/djinni-cv-en/sample/dev/qa"
+    d.mkdir(parents=True)
+    (d / "abc-1.txt").write_text(TEXT, encoding="utf-8", newline="\n")
+    src = tmp_path / "raw.jsonl"
+    src.write_text("\n".join(json.dumps(i) for i in items) + "\n", encoding="utf-8")
+    return src
+
+
+def run(tmp_path, items):
+    src = setup(tmp_path, items)
+    return q2s.main(["--split", "dev", "--track", "real", "--session", "dev test",
+                     "--root", str(tmp_path), str(src)])  # fmt: skip
+
+
+def test_quotes_become_spans_and_the_file_validates(tmp_path):
+    assert run(tmp_path, [raw()]) == 0
+    out = tmp_path / "eval/labels/dev/real.jsonl"
+    body = out.read_text(encoding="utf-8")
+    assert "Tested web apps" not in body and "Kyiv" not in body and "quote" not in body
+    line = json.loads(body.splitlines()[-1])
+    start, end = line["verdicts"][1]["span"]
+    assert TEXT[start:end] == "Tested web apps" and line["verdicts"][1]["unsure"] is True
+    assert TEXT[slice(*line["leaks"][0]["span"])] == "Kyiv"
+    assert q2s.lc.check_file(out, tmp_path) == ([], [])
+
+
+def test_unmatched_and_ambiguous_quotes_write_nothing_and_print_no_text(tmp_path, capsys):
+    bad = raw()
+    bad["verdicts"][0]["quote"] = "Experience: 30 years"
+    bad["verdicts"][1]["quote"] = "e"
+    assert run(tmp_path, [bad]) == 1
+    printed = capsys.readouterr().out
+    assert "no exact match" in printed and "more than one match" in printed
+    assert "Experience: 30" not in printed
+    assert not (tmp_path / "eval/labels/dev/real.jsonl").exists()
+
+
+def test_skipped_items_pass_through(tmp_path):
+    skipped = {"item_id": "abc-1", "requisition_id": "req-qa", "status": "skipped",
+               "skip_reason": "contact"}  # fmt: skip
+    assert run(tmp_path, [skipped]) == 0
