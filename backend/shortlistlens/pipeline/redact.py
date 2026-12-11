@@ -41,15 +41,18 @@ _HEADINGS = {
 }  # fmt: skip
 # Headings that may sit above the name without ending the search for it.
 _PRE_NAME_HEADINGS = {"contact", "contacts", "profile", "about", "about me"}
-# Exact headings (after "&" -> "and") that open a block removed whole. Exact, not prefix:
-# "Languages & Frameworks" is a skills subheading and must stay.
-_BLOCK_HEADINGS = {
-    "education", "education and training", "education and certifications", "educational",
-    "educational qualifications", "educational background", "academic", "academics",
-    "academic background", "academic qualifications", "academic details", "qualifications",
-    "personal details", "personal information", "personal data", "personal profile",
-    "personal", "declaration", "language", "languages", "language skills",
-    "languages known", "spoken languages",
+# A heading opens a block removed whole when every word is from this vocabulary and one is
+# a core word: "Languages spoken", "EDUCATION DETAILS", "Personal Details and Declaration".
+# "Languages & Frameworks", "Personal Projects" and "Language models ..." stay readable.
+_BLOCK_CORE = {
+    "education", "educational", "academic", "academics", "qualification", "qualifications",
+    "personal", "declaration", "language", "languages", "linguistic",
+}  # fmt: skip
+_BLOCK_QUALIFIERS = {
+    "spoken", "known", "proficiency", "proficiencies", "skills", "details", "detail", "info",
+    "information", "data", "profile", "background", "history", "record", "records",
+    "credentials", "and", "training", "certifications", "certificates", "certification",
+    "achievements", "particulars", "level", "levels",
 }  # fmt: skip
 _DOC_TITLES = {"resume", "résumé", "cv", "curriculum vitae", "bio", "biodata"}
 _TITLES = r"(?:Mr|Mrs|Ms|Miss|Mx|Dr|Shri|Smt|Sri|Kumari)\.?"
@@ -94,7 +97,7 @@ _FIELD = re.compile(
     r"date of birth|birth ?date|age|gender|sex|pronouns|marital status|nationality|"
     r"citizenship|religion|caste|category|father'?s name|mother'?s name|spouse'?s? name|"
     r"husband'?s name|wife'?s name|passport(?: no\.?| number)?|visa status|blood group|"
-    r"languages known|mother tongue|phone|mobile|email|e-mail)\s*[:\-–]",
+    r"birthday|languages known|mother tongue|phone|mobile|email|e-mail)\s*[:\-–]",
     re.IGNORECASE,
 )
 _GAP = re.compile(
@@ -239,11 +242,20 @@ _LINE_RULES = [
 def _heading(line: str) -> str | None:
     key = re.sub(r"\s+", " ", line.strip().rstrip(":").strip().lower()).replace("&", "and")
     key = re.sub(r"\s+", " ", key)
-    return key if key in _HEADINGS or key in _BLOCK_HEADINGS else None
+    return key if key in _HEADINGS or _is_block(key) else None
+
+
+def _is_block(key: str) -> bool:
+    words = key.split()
+    return (
+        0 < len(words) <= 5
+        and any(w in _BLOCK_CORE for w in words)
+        and all(w in _BLOCK_CORE or w in _BLOCK_QUALIFIERS for w in words)
+    )
 
 
 def _block(key: str) -> str | None:
-    return "section" if key in _BLOCK_HEADINGS else None
+    return "section" if _is_block(key) else None
 
 
 def _find_name(line: str, first_content: bool) -> str | None:
