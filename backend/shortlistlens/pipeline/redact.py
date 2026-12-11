@@ -243,6 +243,7 @@ _LINE_RULES = [
 def _heading(line: str) -> str | None:
     key = re.sub(r"\([^)]{0,60}\)", " ", line.strip().rstrip(":").strip().lower())
     key = re.sub(r"\s*[&/,|+]\s*", " and ", key)  # "Education / Certifications"
+    key = re.sub(r"\s+[-–—]\s+", " and ", key)  # "Education - Training"
     key = re.sub(r"\s+", " ", key).strip()
     return key if key in _HEADINGS or _is_block(key) else None
 

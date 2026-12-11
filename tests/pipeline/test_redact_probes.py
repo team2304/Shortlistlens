@@ -250,3 +250,9 @@ def test_heading_variants_with_other_punctuation_open_a_redacted_block(heading):
 def test_work_headings_with_punctuation_stay(heading):
     red = run(f"Backend Engineer\nSkills\n{heading}\nPython, Django, FastAPI")
     assert "Python, Django, FastAPI" in red.text, red.text
+
+
+@pytest.mark.parametrize("heading", ["Education - Training", "Education – Languages"])
+def test_heading_split_by_a_spaced_dash_opens_a_redacted_block(heading):
+    red = run(f"Backend Engineer\n{heading}\nHindi\n2008 - 2012\nSkills\nPython")
+    assert absent("Hindi", red.text) and "2008 - 2012" not in red.text, red.text
