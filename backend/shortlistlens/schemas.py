@@ -197,4 +197,11 @@ class FitScore(_Strict):
     score: float = Field(ge=0, le=100)
     complete: bool
     breakdown: list[ScoreLine]
-    unparsed: list[str] = []
+    unparsed: list[str] = []  # requirements the model did not judge
+    unverified: list[str] = []  # Met/Partial downgraded because the quote failed the check
+
+    @property
+    def incomplete_note(self) -> str | None:
+        if self.complete:
+            return None
+        return f"incomplete: {len(self.unparsed)} of {len(self.breakdown)} not judged"
