@@ -10,7 +10,7 @@ from shortlistlens.schemas import (
     RedactedDocument,
 )
 
-PROMPT = "extract_v1"  # default until the Talent Head signs off a newer version
+PROMPT = "extract_v2"  # signed off by the Talent Head (ADR-009); v1 stays for old records
 # version -> (output schema, sections it returns)
 PROMPTS = {
     "extract_v1": (ExtractOut, ("experience", "skills", "projects", "education", "certificates")),

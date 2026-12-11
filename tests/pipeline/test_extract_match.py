@@ -82,7 +82,7 @@ def test_extract_never_takes_evidence_from_an_instruction_line():
 
 def test_extract_sends_the_redacted_text_as_delimited_data():
     llm = FakeLLM({"extract": skills()})
-    extract(DOC, llm)
+    extract(DOC, llm, prompt="extract_v1")
     req = llm.requests[0]
     assert req["system"] == load_prompt("extract_v1")
     assert req["data"].startswith("<resume>\n") and req["data"].rstrip().endswith("</resume>")

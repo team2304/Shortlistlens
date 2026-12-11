@@ -26,10 +26,9 @@ class CannedTransport:
         self.quote = quote
 
     def chat(self, body: dict) -> dict:
-        title = body["format"].get("title")
-        if title == "ExtractOut":
-            content = {"experience": [], "skills": [], "projects": [], "education": [],
-                       "certificates": []}  # fmt: skip
+        title = body["format"].get("title", "")
+        if title.startswith("ExtractOut"):  # any extract version: every list empty
+            content = {key: [] for key in body["format"]["properties"]}
         else:
             ids = re.findall(r'"id": "([\w-]+)"', body["messages"][1]["content"])
             content = {"verdicts": [{"requirement_id": i, "verdict": "met", "quote": self.quote,

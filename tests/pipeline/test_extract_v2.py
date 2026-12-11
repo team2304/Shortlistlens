@@ -15,9 +15,10 @@ def v2(skills=(), projects=()):
     return ExtractOutV2(experience=[], skills=list(skills), projects=list(projects))
 
 
-def test_both_versions_are_registered_and_v1_stays_the_default_until_sign_off():
+def test_both_versions_are_registered_and_v2_is_the_default_after_sign_off():
+    # ADR-009: the Talent Head signed off extract_v2; v1 stays runnable for old records.
     assert set(PROMPTS) >= {"extract_v1", "extract_v2"}
-    assert PROMPT == "extract_v1"
+    assert PROMPT == "extract_v2"
     assert PROMPTS["extract_v1"][0] is ExtractOut
     assert PROMPTS["extract_v2"][0] is ExtractOutV2
 

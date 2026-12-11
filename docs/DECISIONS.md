@@ -55,3 +55,13 @@ Format: `ADR-NNN · date · decision · why · rejected`. Append only; to change
   - switching to 4b on agreement alone (agreement between models is not accuracy);
   - keeping the protected-word filter (it hides the cases that matter most);
   - editing prompts in place.
+
+**ADR-009 · 2026-12-12 · extract_v2 becomes the default; match_v2 waits for dev labels**
+- Decision 1: `extract_v2` replaces `extract_v1` as the default extract prompt. `extract_v1` stays runnable through `--extract-prompt` so old run records can be reproduced. The measurement is in `eval/PROMPT_CHANGES.md`. Every prompt-change gate passed on qwen3.5:9b: shown quotes 100% verified, the raw quote rate held, 0 unparsed calls, 0 of 32 planted markers, and the injection twin identical. Extract got 22% faster (demo) and 55% faster (smoke).
+- Conditions (Talent Head):
+  - The 40/40 verdict agreement with v1 says nothing about extract quality, because match doesn't read extract output.
+  - On smoke, raw quotes fell from 53 to 34 because fewer items came back. That is a coverage question, not a pass. From Phase 1, run-eval records count outputs that hit a cap (8 jobs, 15 skills, 5 projects), and the dev field spot check measures coverage.
+- Decision 2: `match_v2` (shorter reasons) waits for the first Phase 1 dev eval. Match verdicts are exactly what the dev labels measure, and the batch target is already met (50 resumes × about 183 s is about 2.5 h).
+- Rejected:
+  - waiting for dev labels before switching extract (demo and smoke were the agreed bar for this change);
+  - changing match before the merge (it could only be checked against v1 agreement).
