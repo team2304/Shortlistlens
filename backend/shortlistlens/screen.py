@@ -31,6 +31,7 @@ class ScreenResult:
     match_stats: MatchStats
     fit: FitScore
     instruction_lines: int
+    format_chars_removed: int
     shown_quotes_verified: tuple[int, int]  # (verified, shown) re-checked after the pipeline
     calls: list[CallRecord] = field(default_factory=list)
     seconds: float = 0.0
@@ -63,6 +64,7 @@ def screen_one(raw: bytes, doc_id: str, req: Requisition, llm, today: date) -> S
         match_stats=match_stats,
         fit=fit,
         instruction_lines=len(instruction_spans(redacted.text)),
+        format_chars_removed=parsed.format_chars_removed,
         shown_quotes_verified=(verified, len(shown)),
         calls=list(getattr(llm, "log", [])[first_log:]),
         seconds=time.perf_counter() - start,

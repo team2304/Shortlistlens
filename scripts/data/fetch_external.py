@@ -10,6 +10,7 @@ data/external/<id>/raw/. Prints sizes and hashes only.
 
 import hashlib
 import sys
+import time
 import urllib.request
 from pathlib import Path
 from urllib.parse import urlparse
@@ -20,6 +21,7 @@ from registry import PINS, Pin  # noqa: E402
 ROOT = Path(__file__).resolve().parents[2]
 USER_AGENT = "dataset-fetch/0.1"
 CHUNK = 1 << 20
+DEADLINE_S = 1800  # whole download; the socket timeout only bounds each read
 
 
 class FetchError(RuntimeError):
@@ -76,10 +78,13 @@ def fetch(pin: Pin, root: Path = ROOT, opener=None) -> Path:
     req = urllib.request.Request(pin.url, headers={"User-Agent": USER_AGENT})  # noqa: S310
     h = hashlib.sha256()
     size = 0
+    deadline = time.monotonic() + DEADLINE_S
     try:
         with opener.open(req, timeout=120) as resp, part.open("wb") as out:
             for block in iter(lambda: resp.read(CHUNK), b""):
                 size += len(block)
+                if time.monotonic() > deadline:
+                    raise FetchError("download took longer than the deadline")
                 if size > pin.size:
                     raise FetchError(f"download larger than the pinned {pin.size} bytes")
                 h.update(block)

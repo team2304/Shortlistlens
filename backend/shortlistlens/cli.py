@@ -48,8 +48,13 @@ def shown_path(path: Path) -> str:
     return str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else str(path)
 
 
-def is_external(path: Path) -> bool:
-    return "data/external" in path.resolve().as_posix().lower()
+def is_synthetic(path: Path) -> bool:
+    """Text is shown only for files under data/synthetic/; everything else is aggregate-only."""
+    return path.resolve().is_relative_to((ROOT / "data" / "synthetic").resolve())
+
+
+def safe_label(label: str) -> str:
+    return re.sub(r"[^\w-]+", "_", label).strip("_") or "run"
 
 
 def payload_text(body: dict) -> str:
@@ -91,6 +96,8 @@ def print_result(r: ScreenResult, aggregate_only: bool) -> None:
     if r.fit.unverified:
         print(f"  not shown because the quote could not be verified: {', '.join(r.fit.unverified)}")
     print(f"  redactions: {r.redaction_counts or 'none'}")
+    if r.format_chars_removed:
+        print(f"  {r.format_chars_removed} hidden formatting character(s) removed")
     if r.instruction_lines:
         print(f"  {r.instruction_lines} line(s) read like instructions to software; "
               "they were treated as resume text and never used as evidence")  # fmt: skip
@@ -175,6 +182,7 @@ def record_line(r: ScreenResult, aggregate_only: bool) -> dict:
         "match_quotes": r.match_stats.tally.model_dump(),
         "shown_quotes_verified": list(r.shown_quotes_verified),
         "instruction_lines": r.instruction_lines,
+        "format_chars_removed": r.format_chars_removed,
         "seconds": round(r.seconds, 2),
         "calls": [
             {
@@ -198,7 +206,7 @@ def write_record(label: str, header: dict, lines: list[dict], record_dir: Path) 
     record_dir.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     model = re.sub(r"[^\w.-]", "_", header["settings"]["model"])
-    path = record_dir / f"{stamp}-{model}-{label}.raw.jsonl"
+    path = record_dir / f"{stamp}-{model}-{safe_label(label)}.raw.jsonl"
     with path.open("w", encoding="utf-8") as f:
         for line in [header, *lines]:
             f.write(json.dumps(line) + "\n")
@@ -212,6 +220,7 @@ def make_llm(model: str, unload: str | None) -> tuple[LLM, RecordingTransport, f
     transport = RecordingTransport(OllamaTransport())
     if unload:
         transport.unload(unload)
+    transport.assert_local_model(model)
     version = transport.version()
     t0 = time.perf_counter()  # cold load: a fixed one-word prompt, no candidate text
     transport.inner.chat({"model": model, "stream": False, "think": False,
@@ -232,7 +241,7 @@ def run_files(paths, req, llm, aggregate_only, today):
 
 def cmd_screen(args) -> int:
     paths = [Path(p) for p in args.files]
-    aggregate_only = args.aggregate_only or any(is_external(p) for p in paths)
+    aggregate_only = args.aggregate_only or not all(is_synthetic(p) for p in paths)
     req = Requisition.model_validate_json(Path(args.req).read_text(encoding="utf-8"))
     llm, _, cold, version = make_llm(args.model, args.unload)
     today = date.today()

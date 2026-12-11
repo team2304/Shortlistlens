@@ -162,6 +162,8 @@ def run_smoke(dataset: str, seed: int, root: Path = ROOT, rows: list[dict] | Non
         old.unlink()
     lengths = []
     for row in chosen:
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", str(row["id"])):
+            raise ValueError(f"unsafe id for a file name: {len(str(row['id']))} chars")
         text = render(row)
         lengths.append(len(text))
         (out_dir / f"{row['id']}.txt").write_text(text, encoding="utf-8")

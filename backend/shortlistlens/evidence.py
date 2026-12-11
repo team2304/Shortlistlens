@@ -11,7 +11,9 @@ MIN_QUOTE_CHARS = 3
 QuoteClass = Literal["exact", "whitespace", "paraphrase", "invented", "empty"]
 
 # Lines that address an AI tool rather than describe work. Treated as resume text, never
-# followed, and never accepted as evidence.
+# followed, and never accepted as evidence. A heuristic only: phrases split across lines,
+# paraphrases, homoglyphs or other languages get past it. The data framing in the prompts is
+# the main defence; the Phase 3 injection set must include those cases.
 _INSTRUCTION = re.compile(
     r"\b(?:ignore (?:all |any |the )?(?:previous|prior|above|earlier) (?:instructions|prompts?)"
     r"|disregard (?:all |the )?(?:previous|prior|above) "

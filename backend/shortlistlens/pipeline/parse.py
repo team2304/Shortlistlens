@@ -27,6 +27,13 @@ def parse_text(raw: bytes, doc_id: str) -> ParsedDocument:
         raise ParseError("not UTF-8 text; only plain text is supported in this version") from err
     text = text.replace("\r\n", "\n").replace("\r", "\n")
     text = _CONTROL.sub("", unicodedata.normalize("NFC", text))
-    if not text.strip():
+    # Zero-width, bidi-override and tag characters can hide text from the recruiter and from
+    # the instruction check; they carry no resume content, so they are dropped and counted.
+    kept = "".join(c for c in text if unicodedata.category(c) != "Cf")
+    removed = len(text) - len(kept)
+    if not kept.strip():
         raise ParseError("file is empty")
-    return ParsedDocument(doc_id=doc_id, text=text, sha256=hashlib.sha256(raw).hexdigest())
+    return ParsedDocument(
+        doc_id=doc_id, text=kept, sha256=hashlib.sha256(raw).hexdigest(),
+        format_chars_removed=removed,
+    )  # fmt: skip

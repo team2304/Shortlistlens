@@ -64,6 +64,7 @@ class ParsedDocument(_Strict):
     doc_id: str
     text: str
     sha256: str
+    format_chars_removed: int = 0  # zero-width, bidi and tag characters dropped by parse
 
 
 class RedactedDocument(_Strict):

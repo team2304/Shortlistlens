@@ -1,13 +1,19 @@
 """Helpers shared by the LLM stages: delimited data blocks and quote bookkeeping."""
 
+import re
+
 from shortlistlens.evidence import classify_quote, find_span, instruction_spans, overlaps
 from shortlistlens.schemas import QuoteTally
 
 
 def wrap(tag: str, text: str) -> str:
     """Put `text` between <tag> lines; a tag inside the text cannot end the block early."""
-    safe = text.replace(f"</{tag}>", f"</ {tag}>").replace(f"<{tag}>", f"< {tag}>")
+    safe = _DELIMITER.sub("&lt;", text)
     return f"<{tag}>\n{safe}\n</{tag}>"
+
+
+# Any spelling of a tag we use as a delimiter: </RESUME>, < /resume >, <Requirements ...>
+_DELIMITER = re.compile(r"<(?=\s*/?\s*(?:resume|requirements)\b)", re.IGNORECASE)
 
 
 class QuoteChecker:

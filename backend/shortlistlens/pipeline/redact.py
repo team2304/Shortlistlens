@@ -67,7 +67,7 @@ _GAP = re.compile(
     r"gap year|sabbatical|maternity|paternity|parental leave|caregiving|caregiver|"
     r"care giving|medical leave|sick leave|family reasons|personal reasons|break in career|"
     r"time off|unemploy\w*|between jobs|relocat\w*)\b"
-    r"|\bgap\b.*\b(?:19|20)\d\d\b",
+    r"|\bgap\b[^\n]{0,80}?\b(?:19|20)\d\d\b",
     re.IGNORECASE,
 )
 _PERSONAL_LINE = re.compile(
@@ -101,25 +101,26 @@ _PLACES = (
     "Noida Gurgaon Gurugram Thanjavur"
 ).split()
 _INLINE: list[tuple[str, re.Pattern[str]]] = [
-    ("email", re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")),
+    # Quantifiers are bounded and starts anchored so a 200 KB one-line upload stays linear.
+    ("email", re.compile(r"(?<![\w.+-])[\w.+-]{1,64}@[\w-]{1,63}(?:\.[\w-]{1,63}){1,8}")),
     (
         "url",
         # Scheme or www; a lowercase domain with a path; or a bare lowercase domain on a
         # personal-site TLD. Library names like socket.io or ASP.NET stay.
         re.compile(
-            r"(?i:https?://|www\.)\S+"
-            r"|\b(?:[a-z0-9-]+\.)+[a-z]{2,}/\S*"
-            r"|\b(?:[a-z0-9-]+\.)+(?:com|org|net|in|edu|co\.in)\b"
+            r"(?i:https?://|www\.)\S{1,300}"
+            r"|(?<![\w.-])(?:[a-z0-9-]{1,63}\.){1,8}[a-z]{2,24}/\S{0,300}"
+            r"|(?<![\w.-])(?:[a-z0-9-]{1,63}\.){1,8}(?:com|org|net|in|edu|co\.in)\b"
         ),
     ),
     ("handle", re.compile(r"(?<![\w.])@[A-Za-z0-9_]{2,}")),
-    ("phone", re.compile(r"(?<![\w-])\+?\(?\d[\d\s().-]{5,}\d(?![\w-])")),
+    ("phone", re.compile(r"(?<![\w-])\+?\(?\d[\d\s().-]{5,20}\d(?![\w-])")),
     ("pin", re.compile(r"(?<![\w.,-])\d{6}(?![\w.,-]|\s*(?:ms|requests|users|rows))")),
     (
         "place",
         re.compile(
             r"\b(?:based|located|living|residing|resident) (?:in|at|out of) "
-            r"[A-Z][\w'-]*(?:,? [A-Z][\w'-]*)*"
+            r"[A-Z][\w'-]{0,40}(?:,? [A-Z][\w'-]{0,40}){0,4}"
             rf"|\b(?:{'|'.join(re.escape(p) for p in _PLACES)})\b"
         ),
     ),

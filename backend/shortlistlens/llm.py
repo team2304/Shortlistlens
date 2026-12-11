@@ -21,6 +21,11 @@ DEFAULT_MODEL = "qwen3.5:9b"
 DEFAULT_SEED = 7
 DEFAULT_NUM_CTX = 8192
 TIMEOUT_S = 600
+MAX_RESPONSE_BYTES = 10_000_000
+
+
+class RemoteModelError(ValueError):
+    """The model would run off this machine (an Ollama cloud model). Hard rule 1."""
 
 
 class CallBudgetExceeded(RuntimeError):
@@ -42,7 +47,24 @@ class OllamaTransport:
 
     def _open(self, req: urllib.request.Request | str, timeout: float) -> dict:
         with self.opener.open(req, timeout=timeout) as resp:
-            return json.loads(resp.read())
+            body = resp.read(MAX_RESPONSE_BYTES + 1)
+        if len(body) > MAX_RESPONSE_BYTES:
+            raise ValueError("Ollama response larger than the cap")
+        return json.loads(body)
+
+    def show(self, model: str) -> dict:
+        req = urllib.request.Request(  # noqa: S310 - host checked local in __init__
+            self.host + "/api/show",
+            data=json.dumps({"model": model}).encode(),
+            headers={"Content-Type": "application/json"},
+        )
+        return self._open(req, 60)
+
+    def assert_local_model(self, model: str) -> None:
+        """Refuse a model Ollama would forward to a remote host (cloud models)."""
+        info = self.show(model)
+        if info.get("remote_host") or info.get("remote_model"):
+            raise RemoteModelError(f"{model} runs on a remote host; only local models are allowed")
 
     def chat(self, body: dict) -> dict:
         req = urllib.request.Request(  # noqa: S310 - host checked local in __init__
@@ -86,6 +108,8 @@ class LLM:
         num_ctx: int = DEFAULT_NUM_CTX,
         max_calls: int | None = None,
     ):
+        if "cloud" in model.lower():
+            raise RemoteModelError(f"{model} looks like a cloud model; only local models allowed")
         self.model = model
         self.transport = transport or OllamaTransport()
         self.seed = seed
