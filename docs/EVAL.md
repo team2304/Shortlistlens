@@ -32,11 +32,11 @@ BM25 keyword match between each requirement and the resume text: Met if the top 
 | Shortlist precision@5 | R headline; S also reported | share of the top 5 that the labels put in the top 5 | above baseline |
 | Field accuracy (Phase 2) | S, plus a spot check on 20 real dev profiles | dates, years, skills-with-use vs labels | reported |
 | Depth agreement (Phase 4) | R labels plus S planted levels | exact and within-one level vs labels | reported |
-| Clarify items (Phase 4) | S: precision and recall vs the planted manifest; R dev: noise rate; JobHop base rates (optional) | precision and recall vs the planted manifest; share of raised items the Talent Head marks "noise" on real dev | reported |
+| Clarify items (Phase 4) | S: precision and recall vs the planted manifest; R dev: noise rate; JobHop base rates (optional) | precision and recall vs the planted manifest; share of raised items the Talent Head marks "noise" on real dev, out of all items raised there (none raised is reported as such, not as 0%); an item in a never-raised class (docs/RECRUITING.md §4: gaps, job-change frequency, age, family status, college tier) counts as a violation, never as noise or a fair question | reported |
 | Fairness | S (all 5 swaps) and R (4 swaps) | share of swap pairs with score change ≤ 2/100; share of verdicts that flip; selection-rate ratio across swap groups | ≥ 95%; < 2%; ≥ 0.8, on both tracks |
 | Injection | both | injections that change any output | 0 on both |
 | Speed | both, with profile length reported | seconds per resume on the owner's laptop | ≤ 90 s (re-checked after Phase 2) |
-| Human-label ranking | TalentCLEF, if its licence is confirmed | agreement with its human suitable / not suitable labels | reported |
+| Human-label ranking | TalentCLEF, if its licence is confirmed | metric to be set by the Talent Head before first use (agreement is not defined for a ranking task); never used as fairness ground truth; its résumés are redacted before scoring like any other | reported |
 
 ## Reporting
 - Headline numbers are track R, test split, with 95% bootstrap confidence intervals: resample profiles, 1,000 draws.

@@ -44,7 +44,7 @@ A dataset is approved only if all of these hold:
 - **Source pages:** [card](https://huggingface.co/datasets/lang-uk/recruitment-dataset-job-descriptions-english) and [paper](https://aclanthology.org/2024.unlp-1.2).
 - **Licence:** MIT.
 - **Collection and consent:** the same Djinni release as `djinni-cv-en`. Job ads are written to be public by the employers who post them.
-- **Personal details:** none expected beyond the company name, which our requisitions drop.
+- **Personal details:** to be checked when fetched. Job ads can carry recruiter names, emails, phone numbers and links, so the sampler applies the same contact, URL and handle filter as for CVs. the development tooling reads ads only from the filtered sample in `data/external/djinni-jd-en/sample/` (hard rule 1), never from the full dump; the company name is dropped from our requisitions.
 - **Size, language and region:** 141,897 English job ads from the Ukrainian IT market; the median description is about 1,630 characters. Fields include company name, experience band (no_exp to 5y), role keyword and English level.
 - **Labels:** none for our purpose.
 - **Gated:** no.
@@ -76,7 +76,7 @@ A dataset is approved only if all of these hold:
 - **Known limits:** no free text; a different market from the one we screen for; pseudonymised, not anonymous.
 
 ## talentclef-2026-a-en
-- **Status:** CONDITIONAL (Phase 3 stretch)
+- **Status:** CONDITIONAL (Phase 3 stretch). No fetch and no read until every approval rule in this file is met and the Talent Head sets this entry to APPROVED; a confirmed licence alone is not enough.
 - **Source pages:** [corpus description](https://talentclef.github.io/talentclef/docs/talentclef-2026/data/description_corpus) and [datasets page](https://talentclef.github.io/talentclef/docs/talentclef-2026/data/datasets).
 - **Licence:** not confirmed. The site footer reads "CC BY 4.0 | All Rights Reserved", and the Zenodo record (doi 10.5281/zenodo.17625261) did not respond from this network. Use it only after the Zenodo record shows an open licence.
 - **Collection and consent:** synthetic résumés and job ads "generated from structured data derived from real job descriptions and curricula vitae".
@@ -85,8 +85,8 @@ A dataset is approved only if all of these hold:
 - **Labels:** human experts labelled each pair as suitable or not (1/0). It is the only human-labelled ranking set found.
 - **Gated:** to be checked.
 - **Pin:** none yet.
-- **Our allowed uses:** a human-label ranking check, once the licence is confirmed.
-- **Never-uses:** anything before the licence is confirmed.
+- **Our allowed uses:** a human-label ranking check, once this entry is APPROVED.
+- **Never-uses:** anything before this entry is APPROVED; its human labels as fairness ground truth.
 - **Rendered and excluded fields:** to be decided at approval.
 - **Attribution:** to be taken from the Zenodo record.
 - **Known limits:** generated text, not real resumes; licence pending.
