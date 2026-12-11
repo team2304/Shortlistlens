@@ -11,6 +11,7 @@ CHECKS = [
     "large_files.py",
     "secrets_scan.py",
     "real_text_check.py",
+    "render_manifest.py",
 ]
 
 

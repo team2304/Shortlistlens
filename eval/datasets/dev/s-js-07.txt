@@ -1,0 +1,22 @@
+Zanele Morales
+zanele.morales@example.com | +91-00000-10117 | github.com/sl-demo-zanele17
+Gothenburg
+
+Summary
+Frontend developer with 2 years of commercial experience.
+
+Experience
+Frontend Developer, Quillmark Labs, full-time, Jun 2024 - present
+- Cut the main bundle by 40% with code splitting and a Vite migration.
+- Built the checkout and account pages of a retail web app in React.
+- Moved the marketing pages to Next.js static generation.
+- Built responsive layouts with HTML and SCSS modules for mobile and desktop.
+
+Projects
+Open-source date picker: Built and maintain an open-source accessible date picker with 500 stars, 40 releases and docs.
+
+Skills
+CSS, React, SSR, webpack
+
+Education
+B.Sc. in Computer Science, Hillcrest Technical Institute, 2023

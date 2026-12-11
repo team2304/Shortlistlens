@@ -1,0 +1,21 @@
+Haruto Lindqvist
+haruto.lindqvist@example.com | +91-00000-10123 | github.com/sl-demo-haruto23
+Chennai
+
+Summary
+QA engineer with 1 year of hands-on testing experience.
+
+Experience
+QA Engineer, Bluefinch Software, full-time, Jun 2025 - present
+- Read the test plans written by the senior QA engineer.
+- Did cross-browser and exploratory testing of the customer portal.
+Career break, Apr 2024 - Apr 2025: caregiving for a family member.
+
+Projects
+Personal website: Followed a video course to build a simple personal website, step by step as shown in the course.
+
+Skills
+Test design, Regression testing
+
+Education
+B.A. in Economics, Northbridge State University, 2024

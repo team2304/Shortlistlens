@@ -1,0 +1,4 @@
+{
+  "_about": "Every tracked PDF or DOCX, with its SHA-256 and the synthetic .txt it was rendered from (scripts/checks/render_manifest.py). Empty until PDF/DOCX rendering lands (Phase 2).",
+  "files": []
+}

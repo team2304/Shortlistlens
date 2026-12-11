@@ -1,0 +1,25 @@
+Kwame Iyengar
+kwame.iyengar@example.com | 555-0108 | github.com/sl-demo-kwame08
+Valencia
+
+Summary
+Python developer with 7 years of commercial experience.
+
+Experience
+Backend Engineer, Amberfield Studio, full-time, Jun 2020 - present
+- Built and maintained REST APIs in Django REST Framework for the order service.
+- Moved report generation to Celery workers with RabbitMQ as the broker.
+- Wrote PostgreSQL queries and Alembic migrations for a schema with 60 tables.
+- Raised test coverage of the billing module from 40% to 85% with pytest.
+- Ran background workers on Google Cloud Run and set up their alerts.
+- Cut p95 latency of the search API from 900 ms to 180 ms with caching and asyncio.
+Python Developer, Pinecrest Data, full-time, Jun 2019 - May 2020
+
+Projects
+Open-source rate limiter: Built and maintain an open-source rate-limiting library with 300 stars, a changelog and two outside contributors.
+
+Skills
+asyncio, pytest, PostgreSQL, Docker, Redis, Django, AWS
+
+Education
+Diploma in Software Engineering, Hillcrest Technical Institute, 2018

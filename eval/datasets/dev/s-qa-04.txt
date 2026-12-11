@@ -1,0 +1,27 @@
+Karim Ramaswamy
+karim.ramaswamy@example.com | 555-0124 | github.com/sl-demo-karim24
+Valencia
+
+Summary
+QA engineer with 6 years of hands-on testing experience.
+
+Experience
+Manual QA Engineer, Pinecrest Data, full-time, Jun 2021 - present
+- Logged and followed up bugs in YouTrack until each was closed.
+- Wrote and maintained 400 test cases and checklists in TestRail.
+- Tested the iOS and Android apps on real devices before store releases.
+- Used equivalence partitioning and boundary values when choosing test inputs.
+- Tested REST APIs with Postman and checked requests and responses in browser dev tools.
+- Did cross-browser and exploratory testing of the customer portal.
+Operations Coordinator, Mossbank Solutions, full-time, Dec 2024 - Dec 2025
+- Coordinated weekly delivery schedules with three warehouse teams.
+QA Engineer, Bluefinch Software, full-time, Jun 2020 - May 2021
+
+Projects
+Study planner: Built a spreadsheet to plan my study schedule for my own use.
+
+Skills
+Regression testing, Test design, Mobile testing, Postman, Test cases, Jira
+
+Education
+B.Tech in Information Technology, Lakeshore Community College, 2019

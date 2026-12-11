@@ -1,0 +1,21 @@
+Olena Adeyemi
+olena.adeyemi@example.com | 555-0126 | github.com/sl-demo-olena26
+Kraków
+
+Summary
+QA engineer with 1 year of hands-on testing experience.
+
+Experience
+QA Engineer, Kestrel Works, full-time, Jun 2025 - present
+- Tested the iOS and Android apps on real devices before store releases.
+- Read about pairwise testing.
+- Wrote test plans for three product areas.
+
+Projects
+Community newsletter: Run a community newsletter about software quality with 1,200 subscribers and 80 issues published.
+
+Skills
+Regression testing, Test cases, Mobile testing, SQL, Jira
+
+Education
+B.Sc. in Computer Science, Eastgate National University, 2024

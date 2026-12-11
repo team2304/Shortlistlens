@@ -1,0 +1,26 @@
+Tunde Morales
+tunde.morales@example.com | 555-0118 | github.com/sl-demo-tunde18
+Accra
+
+Summary
+Frontend developer with 3 years of commercial experience.
+
+Experience
+Front-end Engineer, Mossbank Solutions, full-time, Jun 2024 - present
+- Shipped a seller dashboard in React used by 2,000 sellers.
+- Wrote Jest unit tests for shared UI components.
+- Fetched and cached API data with SWR across 20 screens.
+- Wrote all new frontend modules in TypeScript and moved 30 files over from JavaScript.
+- Built responsive layouts with HTML and SCSS modules for mobile and desktop.
+- Moved the marketing pages to Next.js static generation.
+- Cut the main bundle by 40% with code splitting and a Vite migration.
+Frontend Developer, Silverstream Apps, full-time, Jun 2023 - May 2024
+
+Projects
+Weather widget: Followed a video course to build a weather widget, step by step as shown in the course.
+
+Skills
+TypeScript, Jest, SSR, Redux, webpack, CSS, React
+
+Education
+B.A. in Economics, Lakeshore Community College, 2022

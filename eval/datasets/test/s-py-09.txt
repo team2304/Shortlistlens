@@ -1,0 +1,21 @@
+Nadia Kovalchuk
+nadia.kovalchuk@example.com | +91-00000-10109 | github.com/sl-demo-nadia09
+Valencia
+
+Summary
+Python developer with 3 years of commercial experience.
+
+Experience
+Backend Engineer, Amberfield Studio, full-time, Jun 2024 - present
+Operations Coordinator, Bluefinch Software, full-time, Dec 2024 - Dec 2025
+- Coordinated weekly delivery schedules with three warehouse teams.
+Python Developer, Larkspur Retail Tech, full-time, Jun 2023 - May 2024
+
+Projects
+To-do app: Followed a video course to build a to-do list app, step by step as shown in the course.
+
+Skills
+pytest, asyncio, AWS
+
+Education
+B.Sc. in Computer Science, Northbridge State University, 2022

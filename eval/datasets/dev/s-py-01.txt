@@ -1,0 +1,25 @@
+Sipho Nilsson
+sipho.nilsson@example.com | +91-00000-10101 | github.com/sl-demo-sipho01
+Lviv
+
+Summary
+Python developer with 4 years of commercial experience.
+
+Experience
+Python Developer, Amberfield Studio, full-time, Jun 2023 - present
+- Wrote PostgreSQL queries and Alembic migrations for a schema with 60 tables.
+- Raised test coverage of the billing module from 40% to 85% with pytest.
+- Ran background workers on Google Cloud Run and set up their alerts.
+- Cut p95 latency of the search API from 900 ms to 180 ms with caching and asyncio.
+- Packaged each service in Docker and set up GitLab CI pipelines for builds and deploys.
+- Moved report generation to Celery workers with RabbitMQ as the broker.
+Backend Engineer, Larkspur Retail Tech, full-time, Jun 2022 - May 2023
+
+Projects
+To-do app: Followed a video course to build a to-do list app, step by step as shown in the course.
+
+Skills
+PostgreSQL, Docker, AWS, Django, Redis, pytest, asyncio
+
+Education
+Diploma in Software Engineering, Riverside Polytechnic College, 2021

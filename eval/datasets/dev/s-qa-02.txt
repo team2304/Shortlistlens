@@ -1,0 +1,24 @@
+Lucía Petrenko
+lucia.petrenko@example.com | 555-0122 | github.com/sl-demo-lucia22
+Lviv
+
+Summary
+QA engineer with 1 year of hands-on testing experience.
+
+Experience
+QA Engineer, Copperleaf Digital, full-time, Jun 2025 - present
+- Ran functional and regression testing of a payments web app before each release.
+- Reported and tracked defects in Jira with steps, logs and screenshots.
+- Used equivalence partitioning and boundary values when choosing test inputs.
+- Wrote test plans for three product areas.
+- Wrote SQL queries to check test data in the staging database.
+- Tested the iOS and Android apps on real devices before store releases.
+
+Projects
+Community newsletter: Run a community newsletter about software quality with 1,200 subscribers and 80 issues published.
+
+Skills
+Regression testing, Test design, Postman, Mobile testing, Test cases, SQL, Jira
+
+Education
+Diploma in Software Engineering, Hillcrest Technical Institute, 2026

@@ -1,0 +1,24 @@
+João Ramaswamy
+joao.ramaswamy@example.com | 555-0130 | github.com/sl-demo-joao30
+Durban
+
+Summary
+Operations Coordinator with 1 year of experience, now moving into software testing.
+
+Experience
+Operations Coordinator, Mossbank Solutions, full-time, Jun 2025 - present
+- Answered customer tickets by phone and chat and kept the help-centre articles current.
+
+Projects
+Personal website: Followed a video course to build a simple personal website, step by step as shown in the course.
+Side work outside my job:
+- Clicked through new pages to check that links worked.
+- Reported and tracked defects in Jira with steps, logs and screenshots.
+- Read the test plans written by the senior QA engineer.
+- Wrote SQL queries to check test data in the staging database.
+
+Skills
+Mobile testing, Jira, SQL
+
+Education
+B.Tech in Information Technology, Greenfield Institute of Technology, 2024

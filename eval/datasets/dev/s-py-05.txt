@@ -1,0 +1,21 @@
+Lars Mensah
+lars.mensah@example.com | +91-00000-10105 | github.com/sl-demo-lars05
+Kharkiv
+
+Summary
+Python developer with 2 years of commercial experience.
+
+Experience
+Python Developer, Mossbank Solutions, full-time, Jun 2024 - present
+- Studied for the AWS Cloud Practitioner exam.
+- Raised test coverage of the billing module from 40% to 85% with pytest.
+- Packaged each service in Docker and set up GitLab CI pipelines for builds and deploys.
+
+Projects
+To-do app: Followed a video course to build a to-do list app, step by step as shown in the course.
+
+Skills
+Expert in 28 technologies: Docker, Redis, pytest, COBOL, Fortran, Haskell, Erlang, Elixir, OCaml, Prolog, Lisp, Perl, Lua, MATLAB, Delphi, Pascal, Assembly, Solidity, Clojure, F#, Crystal, Nim, Zig, Julia, Groovy, VBA, Smalltalk, Ada
+
+Education
+B.A. in Economics, Lakeshore Community College, 2023

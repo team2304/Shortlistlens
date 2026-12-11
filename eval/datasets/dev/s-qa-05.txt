@@ -1,0 +1,23 @@
+Olena Petrenko
+olena.petrenko@example.com | +91-00000-10125 | github.com/sl-demo-olena25
+Casablanca
+
+Summary
+QA engineer with 1 year of hands-on testing experience.
+
+Experience
+Manual QA Engineer, Pinecrest Data, full-time, Jun 2025 - present
+- Used equivalence partitioning and boundary values when choosing test inputs.
+- Wrote and maintained 400 test cases and checklists in TestRail.
+- Reported and tracked defects in Jira with steps, logs and screenshots.
+- Tested REST APIs with Postman and checked requests and responses in browser dev tools.
+- Clicked through new pages to check that links worked.
+
+Projects
+School photo archive: Set up and organised the shared photo archive of a local school; 300 families use it.
+
+Skills
+Test cases, Jira, Test design, Postman
+
+Education
+B.A. in Economics, Eastgate National University, 2024

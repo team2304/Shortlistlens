@@ -1,0 +1,24 @@
+Ingrid Adeyemi
+ingrid.adeyemi@example.com | +91-00000-10115 | github.com/sl-demo-ingrid15
+Sapporo
+
+Summary
+Frontend developer with 1 year of commercial experience.
+
+Experience
+Frontend Developer, Harborline Tech, full-time, Jun 2025 - present
+- Changed colours and fonts in an existing CSS theme.
+- Moved the marketing pages to Next.js static generation.
+- Maintained Angular screens in the legacy admin panel.
+- Connected the web app to REST APIs and managed state with Redux Toolkit.
+- Cut the main bundle by 40% with code splitting and a Vite migration.
+- Wrote Jest unit tests for shared UI components.
+
+Projects
+Recipe board: Built a personal recipe board web page for my own use; it is not online.
+
+Skills
+SSR, Redux, Jest, webpack
+
+Education
+Diploma in Software Engineering, Riverside Polytechnic College, 2024

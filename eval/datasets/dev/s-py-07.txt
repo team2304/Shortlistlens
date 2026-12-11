@@ -1,0 +1,22 @@
+Amara Benali
+amara.benali@example.com | +91-00000-10107 | github.com/sl-demo-amara07
+Casablanca
+
+Summary
+Python developer with 1 year of commercial experience.
+
+Experience
+Backend Engineer, Pinecrest Data, full-time, Jun 2025 - present
+- Deployed the services to AWS (ECS, RDS, S3) and kept them running.
+- Moved report generation to Celery workers with RabbitMQ as the broker.
+- Wrote pytest unit and integration tests for every endpoint I shipped.
+Career break, Apr 2024 - Apr 2025: caregiving for a family member.
+
+Projects
+Club booking service: Built a booking service for a local sports club; about 40 members use it each week.
+
+Skills
+Redis, Docker, Django, AWS, pytest
+
+Education
+B.Sc. in Computer Science, Hillcrest Technical Institute, 2024

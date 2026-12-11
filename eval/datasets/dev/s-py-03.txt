@@ -1,0 +1,19 @@
+Omar Morales
+omar.morales@example.com | +91-00000-10103 | github.com/sl-demo-omar03
+Durban
+
+Summary
+Python developer with 2 years of commercial experience.
+
+Experience
+Python Developer, Larkspur Retail Tech, full-time, Jun 2024 - present
+- Read about Kafka for a possible future project.
+
+Projects
+Club booking service: Built a booking service for a local sports club; about 40 members use it each week.
+
+Skills
+Microsoft Office
+
+Education
+B.A. in Economics, Greenfield Institute of Technology, 2023

@@ -1,0 +1,23 @@
+Amara Chen
+amara.chen@example.com | +91-00000-10113 | github.com/sl-demo-amara13
+Valencia
+
+Summary
+Operations Coordinator with 3 years of experience, now moving into frontend development.
+
+Experience
+Operations Coordinator, Pinecrest Data, full-time, Jun 2023 - present
+- Coordinated weekly delivery schedules with three warehouse teams.
+
+Projects
+Open-source date picker: Built and maintain an open-source accessible date picker with 500 stars, 40 releases and docs.
+Side work outside my job:
+- Displayed data from a single REST endpoint on a static page.
+- Shipped a seller dashboard in React used by 2,000 sellers.
+- Ran a Lighthouse report once for a team review.
+
+Skills
+SSR, React
+
+Education
+B.Sc. in Computer Science, Northbridge State University, 2024

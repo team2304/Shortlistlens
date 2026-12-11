@@ -1,0 +1,25 @@
+Priya Nilsson
+priya.nilsson@example.com | +91-00000-10127 | github.com/sl-demo-priya27
+Sapporo
+
+Summary
+QA engineer with 5 years of hands-on testing experience.
+
+Experience
+QA Engineer, Kestrel Works, full-time, Jun 2022 - present
+- Wrote and maintained 400 test cases and checklists in TestRail.
+- Tested the iOS and Android apps on real devices before store releases.
+- Tested REST APIs with Postman and checked requests and responses in browser dev tools.
+- Wrote SQL queries to check test data in the staging database.
+- Did cross-browser and exploratory testing of the customer portal.
+- Used equivalence partitioning and boundary values when choosing test inputs.
+Manual QA Engineer, Driftwood Analytics, full-time, Jun 2021 - May 2022
+
+Projects
+Personal website: Followed a video course to build a simple personal website, step by step as shown in the course.
+
+Skills
+Regression testing, SQL, Mobile testing, Postman, Test cases, Test design
+
+Education
+B.Tech in Information Technology, Lakeshore Community College, 2020

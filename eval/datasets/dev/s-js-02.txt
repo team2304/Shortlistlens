@@ -1,0 +1,21 @@
+Omar Iyengar
+omar.iyengar@example.com | 555-0112 | github.com/sl-demo-omar12
+Casablanca
+
+Summary
+Frontend developer with 5 years of commercial experience.
+
+Experience
+Frontend Developer, Pinecrest Data, full-time, Jun 2022 - present
+- Wrote Jest unit tests for shared UI components.
+- Changed colours and fonts in an existing CSS theme.
+Front-end Engineer, Larkspur Retail Tech, full-time, Jun 2021 - May 2022
+
+Projects
+Recipe board: Built a personal recipe board web page for my own use; it is not online.
+
+Skills
+SSR, webpack, Jest
+
+Education
+B.A. in Economics, Hillcrest Technical Institute, 2020

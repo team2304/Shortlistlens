@@ -1,0 +1,26 @@
+Sipho Lindqvist
+sipho.lindqvist@example.com | 555-0104 | github.com/sl-demo-sipho04
+Kharkiv
+
+Summary
+Python developer with 7 years of commercial experience.
+
+Experience
+Backend Engineer, Copperleaf Digital, full-time, Jun 2020 - present
+- Joined a reading group on asyncio.
+- Designed FastAPI endpoints for partner integrations, including auth and pagination.
+- Deployed the services to AWS (ECS, RDS, S3) and kept them running.
+- Read data from MongoDB collections for internal dashboards.
+- Moved report generation to Celery workers with RabbitMQ as the broker.
+- Packaged each service in Docker and set up GitLab CI pipelines for builds and deploys.
+- Wrote pytest unit and integration tests for every endpoint I shipped.
+Python Developer, Mossbank Solutions, full-time, Jun 2019 - May 2020
+
+Projects
+Open-source rate limiter: Built and maintain an open-source rate-limiting library with 300 stars, a changelog and two outside contributors.
+
+Skills
+Redis, pytest, AWS, Django, Docker
+
+Education
+Diploma in Software Engineering, Eastgate National University, 2018

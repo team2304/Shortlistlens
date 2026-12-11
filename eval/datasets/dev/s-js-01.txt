@@ -1,0 +1,25 @@
+Aarav Fernández
+aarav.fernandez@example.com | +91-00000-10111 | github.com/sl-demo-aarav11
+Casablanca
+
+Summary
+Frontend developer with 7 years of commercial experience.
+
+Experience
+Frontend Developer, Quillmark Labs, full-time, Jun 2020 - present
+- Changed colours and fonts in an existing CSS theme.
+- Wrote all new frontend modules in TypeScript and moved 30 files over from JavaScript.
+- Fetched and cached API data with SWR across 20 screens.
+- Wrote Jest unit tests for shared UI components.
+- Built the checkout and account pages of a retail web app in React.
+- Cut the main bundle by 40% with code splitting and a Vite migration.
+Front-end Engineer, Harborline Tech, full-time, Jun 2019 - May 2020
+
+Projects
+Recipe board: Built a personal recipe board web page for my own use; it is not online.
+
+Skills
+React, Jest, TypeScript, Redux, SSR, webpack
+
+Education
+B.Tech in Information Technology, Lakeshore Community College, 2018

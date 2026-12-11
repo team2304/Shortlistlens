@@ -1,0 +1,21 @@
+Meera Adeyemi
+meera.adeyemi@example.com | 555-0116 | github.com/sl-demo-meera16
+Kraków
+
+Summary
+Frontend developer with 2 years of commercial experience.
+
+Experience
+Frontend Developer, Larkspur Retail Tech, full-time, Jun 2024 - present
+- Read the Cypress documentation for a planned test setup.
+Customer Success Associate, Tallgrass Systems, full-time, Dec 2024 - Dec 2025
+- Answered customer tickets by phone and chat and kept the help-centre articles current.
+
+Projects
+Volunteer scheduler: Built a shift scheduler for a local food bank; 25 volunteers book shifts with it.
+
+Skills
+React
+
+Education
+B.A. in Economics, Eastgate National University, 2023

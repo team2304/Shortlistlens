@@ -1,0 +1,24 @@
+Kateryna Chen
+kateryna.chen@example.com | +91-00000-10129 | github.com/sl-demo-kateryna29
+Kharkiv
+
+Summary
+QA engineer with 5 years of hands-on testing experience.
+
+Experience
+Manual QA Engineer, Kestrel Works, full-time, Jun 2022 - present
+- Read about pairwise testing.
+- Wrote SQL queries to check test data in the staging database.
+- Logged and followed up bugs in YouTrack until each was closed.
+- Tested REST APIs with Postman and checked requests and responses in browser dev tools.
+- Tested the iOS and Android apps on real devices before store releases.
+QA Engineer, Amberfield Studio, full-time, Jun 2021 - May 2022
+
+Projects
+School photo archive: Set up and organised the shared photo archive of a local school; 300 families use it.
+
+Skills
+Regression testing, SQL, Jira, Postman, Mobile testing
+
+Education
+B.A. in Economics, Hillcrest Technical Institute, 2020

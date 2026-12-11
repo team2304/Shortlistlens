@@ -1,0 +1,21 @@
+Sofia Okonkwo
+sofia.okonkwo@example.com | 555-0120 | github.com/sl-demo-sofia20
+Gothenburg
+
+Summary
+Frontend developer with 2 years of commercial experience.
+
+Experience
+Front-end Engineer, Pinecrest Data, full-time, Jun 2024 - present
+- Ran a Lighthouse report once for a team review.
+- Changed colours and fonts in an existing CSS theme.
+- Attended a talk on server-side rendering.
+
+Projects
+Open-source date picker: Built and maintain an open-source accessible date picker with 500 stars, 40 releases and docs.
+
+Skills
+Microsoft Office
+
+Education
+B.Tech in Information Technology, Greenfield Institute of Technology, 2023

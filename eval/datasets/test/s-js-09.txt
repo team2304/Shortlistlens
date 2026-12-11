@@ -1,0 +1,23 @@
+Chiamaka Haddad
+chiamaka.haddad@example.com | +91-00000-10119 | github.com/sl-demo-chiamaka19
+Kharkiv
+
+Summary
+Frontend developer with 1 year of commercial experience.
+
+Experience
+Front-end Engineer, Bluefinch Software, full-time, Jun 2025 - present
+- Shipped a seller dashboard in React used by 2,000 sellers.
+- Completed an online TypeScript basics course.
+- Wrote Jest unit tests for shared UI components.
+- Attended a talk on server-side rendering.
+- Cut the main bundle by 40% with code splitting and a Vite migration.
+
+Projects
+Recipe board: Built a personal recipe board web page for my own use; it is not online.
+
+Skills
+Expert in 29 technologies: webpack, Jest, Redux, React, COBOL, Fortran, Haskell, Erlang, Elixir, OCaml, Prolog, Lisp, Perl, Lua, MATLAB, Delphi, Pascal, Assembly, Solidity, Clojure, F#, Crystal, Nim, Zig, Julia, Groovy, VBA, Smalltalk, Ada
+
+Education
+Diploma in Software Engineering, Hillcrest Technical Institute, 2024

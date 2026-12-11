@@ -1,0 +1,21 @@
+Yuki Dlamini
+yuki.dlamini@example.com | 555-0110 | github.com/sl-demo-yuki10
+Pune
+
+Summary
+Technical Support Specialist with 3 years of experience, now moving into backend development.
+
+Experience
+Technical Support Specialist, Pinecrest Data, full-time, Jun 2023 - present
+- Prepared monthly usage reports in spreadsheets for the account managers.
+
+Projects
+Club booking service: Built a booking service for a local sports club; about 40 members use it each week.
+Side work outside my job:
+- Moved report generation to Celery workers with RabbitMQ as the broker.
+
+Skills
+asyncio, Redis
+
+Education
+B.Tech in Information Technology, Eastgate National University, 2022

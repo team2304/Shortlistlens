@@ -1,0 +1,26 @@
+Yuki Chen
+yuki.chen@example.com | +91-00000-10121 | github.com/sl-demo-yuki21
+Durban
+
+Summary
+QA engineer with 6 years of hands-on testing experience.
+
+Experience
+QA Engineer, Kestrel Works, full-time, Jun 2021 - present
+- Wrote test plans for three product areas.
+- Used equivalence partitioning and boundary values when choosing test inputs.
+- Tested the iOS and Android apps on real devices before store releases.
+- Tested REST APIs with Postman and checked requests and responses in browser dev tools.
+- Wrote SQL queries to check test data in the staging database.
+- Ran functional and regression testing of a payments web app before each release.
+- Logged and followed up bugs in YouTrack until each was closed.
+Manual QA Engineer, Larkspur Retail Tech, full-time, Jun 2020 - May 2021
+
+Projects
+School photo archive: Set up and organised the shared photo archive of a local school; 300 families use it.
+
+Skills
+Jira, Test design, Mobile testing, Regression testing, Test cases, SQL, Postman
+
+Education
+B.Sc. in Computer Science, Hillcrest Technical Institute, 2019
