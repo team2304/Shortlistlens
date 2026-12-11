@@ -10,7 +10,7 @@ from datetime import date
 
 from shortlistlens.evidence import instruction_spans, quote_in_source
 from shortlistlens.llm import CallRecord
-from shortlistlens.pipeline.extract import extract
+from shortlistlens.pipeline.extract import PROMPT, extract
 from shortlistlens.pipeline.match import MatchStats, match
 from shortlistlens.pipeline.parse import parse_text
 from shortlistlens.pipeline.redact import redact
@@ -37,7 +37,9 @@ class ScreenResult:
     seconds: float = 0.0
 
 
-def screen_one(raw: bytes, doc_id: str, req: Requisition, llm, today: date) -> ScreenResult:
+def screen_one(
+    raw: bytes, doc_id: str, req: Requisition, llm, today: date, extract_prompt: str = PROMPT
+) -> ScreenResult:
     start = time.perf_counter()
     first_log = len(getattr(llm, "log", []))
     llm.calls = 0
@@ -45,7 +47,7 @@ def screen_one(raw: bytes, doc_id: str, req: Requisition, llm, today: date) -> S
 
     parsed = parse_text(raw, doc_id=doc_id)
     redacted, _identity = redact(parsed)  # identity is kept out of scoring on purpose
-    profile, extract_tally = extract(redacted, llm)
+    profile, extract_tally = extract(redacted, llm, prompt=extract_prompt)
     verdicts, match_stats = match(redacted, req, llm, today=today)
     fit = score(verdicts, req)
 

@@ -2,25 +2,38 @@
 
 from shortlistlens.pipeline._data import QuoteChecker, wrap
 from shortlistlens.prompt_files import load_prompt
-from shortlistlens.schemas import ExtractOut, Profile, QuoteTally, RedactedDocument
+from shortlistlens.schemas import (
+    ExtractOut,
+    ExtractOutV2,
+    Profile,
+    QuoteTally,
+    RedactedDocument,
+)
 
-PROMPT = "extract_v1"
-SECTIONS = ("experience", "skills", "projects", "education", "certificates")
+PROMPT = "extract_v1"  # default until the Talent Head signs off a newer version
+# version -> (output schema, sections it returns)
+PROMPTS = {
+    "extract_v1": (ExtractOut, ("experience", "skills", "projects", "education", "certificates")),
+    "extract_v2": (ExtractOutV2, ("experience", "skills", "projects")),
+}
 
 
-def extract(doc: RedactedDocument, llm) -> tuple[Profile, QuoteTally]:
+def extract(doc: RedactedDocument, llm, prompt: str = PROMPT) -> tuple[Profile, QuoteTally]:
+    if prompt not in PROMPTS:
+        raise ValueError(f"unknown extract prompt {prompt!r}; known: {sorted(PROMPTS)}")
+    schema, sections = PROMPTS[prompt]
     out = llm.structured(
         stage="extract",
-        system=load_prompt(PROMPT),
+        system=load_prompt(prompt),
         data=wrap("resume", doc.text),
-        schema=ExtractOut,
+        schema=schema,
     )
     if out is None:
         return Profile(doc_id=doc.doc_id, status="unparsed"), QuoteTally()
     checker = QuoteChecker(doc.text)
     kept: dict[str, list] = {}
     dropped = 0
-    for section in SECTIONS:
+    for section in sections:
         kept[section] = []
         for item in getattr(out, section):
             if checker.check(item.quote) is None:

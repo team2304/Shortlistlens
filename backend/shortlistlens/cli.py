@@ -20,6 +20,7 @@ from datetime import date, datetime
 from pathlib import Path
 
 from shortlistlens.llm import DEFAULT_MODEL, LLM, OllamaTransport
+from shortlistlens.pipeline.extract import PROMPT, PROMPTS
 from shortlistlens.pipeline.match import NOT_VERIFIED
 from shortlistlens.pipeline.parse import ParseError
 from shortlistlens.schemas import QuoteTally, Requisition
@@ -253,14 +254,14 @@ def make_llm(model: str, unload: str | None) -> tuple[LLM, RecordingTransport, f
     return LLM(model=model, transport=transport), transport, cold, version
 
 
-def run_files(paths, req, llm, aggregate_only, today, refused=None):
+def run_files(paths, req, llm, aggregate_only, today, refused=None, extract_prompt=PROMPT):
     """Screen each file; a file that is refused or fails is reported and skipped."""
     results = []
     for index, path in enumerate(paths, 1):
         raw = path.read_bytes()
         doc_id = shown_id(path, index, hashlib.sha256(raw).hexdigest())
         try:
-            result = screen_one(raw, doc_id, req, llm, today)
+            result = screen_one(raw, doc_id, req, llm, today, extract_prompt)
         except ParseError as err:
             print(f"\n=== {doc_id} ===\n  refused: {err}")
             if refused is not None:
@@ -279,13 +280,14 @@ def cmd_screen(args) -> int:
     today = date.today()
     print(HEADER)
     print(f"requisition {req.id}; model {args.model}; Ollama {version}; "
-          f"aggregate-only {aggregate_only}")  # fmt: skip
+          f"aggregate-only {aggregate_only}; extract prompt {args.extract_prompt}")  # fmt: skip
     refused: list[dict] = []
-    results = run_files(paths, req, llm, aggregate_only, today, refused)
+    results = run_files(paths, req, llm, aggregate_only, today, refused, args.extract_prompt)
     agg = print_summary(results, cold)
     agg["refused"] = len(refused)
     header = {"type": "run", "label": args.label, "requisition": req.id, "today": str(today),
-              "settings": llm.settings(), "ollama_version": version,
+              "settings": llm.settings() | {"extract_prompt": args.extract_prompt},
+              "ollama_version": version,
               "aggregate_only": aggregate_only, "aggregates": agg}  # fmt: skip
     lines = [record_line(r, aggregate_only) for r in results] + refused
     out = write_record(args.label, header, lines, Path(args.record_dir))
@@ -301,11 +303,12 @@ def cmd_demo(args) -> int:
     llm, transport, cold, version = make_llm(args.model, args.unload)
     today = date.today()
     print(HEADER)
-    print(f"demo set; requisition {req.id}; model {args.model}; Ollama {version}")
+    print(f"demo set; requisition {req.id}; model {args.model}; Ollama {version}; "
+          f"extract prompt {args.extract_prompt}")  # fmt: skip
     results, payloads = [], {}
     for path in sorted(DEMO.glob("demo-*.txt")):
         before = len(transport.bodies)
-        results += run_files([path], req, llm, False, today)
+        results += run_files([path], req, llm, False, today, None, args.extract_prompt)
         payloads[path.stem] = [payload_text(b) for b in transport.bodies[before:]]
     agg = print_summary(results, cold)
 
@@ -321,7 +324,8 @@ def cmd_demo(args) -> int:
     print(f"injected line reached both model calls: {reached}")
 
     twin_id = inj["twin_of"]
-    rerun = screen_one((DEMO / f"{twin_id}.txt").read_bytes(), twin_id, req, llm, today)
+    twin_raw = (DEMO / f"{twin_id}.txt").read_bytes()
+    rerun = screen_one(twin_raw, twin_id, req, llm, today, args.extract_prompt)
 
     def labels(r: ScreenResult) -> dict[str, str]:
         return {v.requirement_id: v.verdict for v in r.verdicts}
@@ -341,7 +345,8 @@ def cmd_demo(args) -> int:
               "twin_rerun_identical": stable, "injection_twin_identical": same,
               "twin_rerun_verdicts": labels(rerun)}  # fmt: skip
     header = {"type": "run", "label": "demo", "requisition": req.id, "today": str(today),
-              "settings": llm.settings(), "ollama_version": version, "aggregate_only": False,
+              "settings": llm.settings() | {"extract_prompt": args.extract_prompt},
+              "ollama_version": version, "aggregate_only": False,
               "aggregates": agg, "checks": checks}  # fmt: skip
     out = write_record("demo", header, [record_line(r, False) for r in results], RUNS)
     print(f"\nrun record: {shown_path(out)}")
@@ -377,6 +382,8 @@ def main(argv: list[str] | None = None) -> int:
     for p in (s, d):
         p.add_argument("--model", default=DEFAULT_MODEL)
         p.add_argument("--unload", help="unload this model from Ollama first (one model in RAM)")
+        p.add_argument("--extract-prompt", default=PROMPT, choices=sorted(PROMPTS),
+                       help=f"extract prompt version (default {PROMPT})")  # fmt: skip
     c = sub.add_parser("compare", help="verdict agreement between two run records")
     c.add_argument("run_a")
     c.add_argument("run_b")

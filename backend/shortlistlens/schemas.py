@@ -128,6 +128,21 @@ class ExtractOut(_Strict):
     certificates: list[CertificateOut]
 
 
+# extract_v2 (ADR-008): no education or certificates, capped counts and quote length.
+QUOTE_MAX_V2 = 150
+
+
+class ProjectOutV2(_Strict):
+    name: str = Field(max_length=80)
+    quote: str = Field(max_length=QUOTE_MAX_V2)
+
+
+class ExtractOutV2(_Strict):
+    experience: list[ExperienceOut] = Field(max_length=8)
+    skills: list[SkillOut] = Field(max_length=15)
+    projects: list[ProjectOutV2] = Field(max_length=5)
+
+
 class Profile(_Strict):
     """Extracted facts whose quotes passed quote_in_source(); `unparsed` if the model failed."""
 
@@ -135,7 +150,7 @@ class Profile(_Strict):
     status: Literal["ok", "unparsed"]
     experience: list[ExperienceOut] = []
     skills: list[SkillOut] = []
-    projects: list[ProjectOut] = []
+    projects: list[ProjectOut | ProjectOutV2] = []
     education: list[EducationOut] = []
     certificates: list[CertificateOut] = []
     dropped_quotes: int = 0
