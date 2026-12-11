@@ -1,0 +1,75 @@
+{
+  "id": "req-python-backend",
+  "title": "Python Backend Developer",
+  "level": "Mid-level, 3+ years",
+  "must_haves": [
+    {
+      "id": "mh-python-years",
+      "text": "3 or more years of commercial software development in Python",
+      "kind": "experience-years",
+      "min_years": 3,
+      "weight": 5
+    },
+    {
+      "id": "mh-web-api",
+      "text": "Built or maintained REST APIs or backend services with a Python web framework (Django or Django REST Framework, Flask, or FastAPI)",
+      "kind": "skill",
+      "min_years": null,
+      "weight": 4
+    },
+    {
+      "id": "mh-sql",
+      "text": "Worked hands-on with SQL and a relational database (PostgreSQL, MySQL or similar): queries, schema design or migrations",
+      "kind": "skill",
+      "min_years": null,
+      "weight": 3
+    },
+    {
+      "id": "mh-tests",
+      "text": "Wrote unit or integration tests for their own code (pytest, unittest or similar)",
+      "kind": "skill",
+      "min_years": null,
+      "weight": 3
+    },
+    {
+      "id": "mh-cloud",
+      "text": "Deployed or ran services on a public cloud platform (AWS, GCP or Azure)",
+      "kind": "skill",
+      "min_years": null,
+      "weight": 3
+    }
+  ],
+  "nice_to_haves": [
+    {
+      "id": "nh-docker-cicd",
+      "text": "Packaged services with Docker or set up CI/CD pipelines (GitLab CI, GitHub Actions, Jenkins or similar)",
+      "kind": "skill",
+      "min_years": null,
+      "weight": 2
+    },
+    {
+      "id": "nh-async-messaging",
+      "text": "Used message queues, background jobs or event-driven designs (Celery, RabbitMQ, Kafka, SQS), or Redis as a cache or broker",
+      "kind": "skill",
+      "min_years": null,
+      "weight": 1
+    },
+    {
+      "id": "nh-high-load",
+      "text": "Worked on performance, concurrency or high-load services (asyncio, caching, query tuning, or stated load figures)",
+      "kind": "other",
+      "min_years": null,
+      "weight": 2
+    }
+  ],
+  "deal_breakers": [],
+  "location": "Fully remote; at least 4 hours of overlap with Central European Time",
+  "notice_period_max_days": 30,
+  "interview_loop": [
+    "Recruiter screen: role, stack, location and stated notice period (20 min)",
+    "Technical: pair with an engineer on a small Python API exercise with tests (60 min)",
+    "System design: a small service with a database and a queue (60 min)",
+    "Hiring manager: a past service the candidate worked on, what broke and how it was fixed (45 min)"
+  ],
+  "team_context": "A product team of 5 backend engineers, a product owner and a QA engineer is building a new cloud-hosted backend for an online marketplace, with no legacy code: REST services that take orders, call payment and partner APIs, and must stay responsive at peak traffic. The hire owns features end to end: design, code, tests, code review and support after release. Stack: Python 3.12, Django REST Framework and Flask, PostgreSQL, Redis, queues and serverless functions on AWS, Docker, GitLab CI."
+}

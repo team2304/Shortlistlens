@@ -1,0 +1,75 @@
+{
+  "id": "req-js-frontend",
+  "title": "Frontend Developer (React, TypeScript)",
+  "level": "Mid-level, 3+ years",
+  "must_haves": [
+    {
+      "id": "mh-frontend-years",
+      "text": "3 or more years of commercial frontend development with JavaScript or TypeScript",
+      "kind": "experience-years",
+      "min_years": 3,
+      "weight": 5
+    },
+    {
+      "id": "mh-react",
+      "text": "Built production web interfaces with React (Next.js counts as React)",
+      "kind": "skill",
+      "min_years": null,
+      "weight": 4
+    },
+    {
+      "id": "mh-typescript",
+      "text": "Wrote application code in TypeScript",
+      "kind": "skill",
+      "min_years": null,
+      "weight": 3
+    },
+    {
+      "id": "mh-api-state",
+      "text": "Connected a frontend to REST APIs and managed application state (Redux, React Query, SWR, Context or similar)",
+      "kind": "skill",
+      "min_years": null,
+      "weight": 3
+    },
+    {
+      "id": "mh-html-css",
+      "text": "Built responsive layouts with HTML and CSS (SCSS/Sass, CSS modules or a CSS-in-JS library)",
+      "kind": "skill",
+      "min_years": null,
+      "weight": 2
+    }
+  ],
+  "nice_to_haves": [
+    {
+      "id": "nh-frontend-tests",
+      "text": "Wrote automated frontend tests (Jest, React Testing Library, Cypress or Playwright)",
+      "kind": "skill",
+      "min_years": null,
+      "weight": 2
+    },
+    {
+      "id": "nh-ssr",
+      "text": "Used server-side rendering or static generation (Next.js or similar)",
+      "kind": "skill",
+      "min_years": null,
+      "weight": 1
+    },
+    {
+      "id": "nh-perf-tooling",
+      "text": "Improved frontend performance or configured build tooling (webpack, Vite, code splitting, Lighthouse or Web Vitals results)",
+      "kind": "other",
+      "min_years": null,
+      "weight": 1
+    }
+  ],
+  "deal_breakers": [],
+  "location": "Fully remote; at least 4 hours of overlap with Central European Time",
+  "notice_period_max_days": 30,
+  "interview_loop": [
+    "Recruiter screen: role, stack, location and stated notice period (20 min)",
+    "Technical: build a small React and TypeScript component from a mock, including one API call (75 min)",
+    "Frontend deep-dive: state management, rendering performance and testing approach (45 min)",
+    "Hiring manager: a screen or flow the candidate shipped, the trade-offs and what they would change (45 min)"
+  ],
+  "team_context": "A squad of 3 frontend engineers, 2 backend engineers, 1 QA engineer and a product designer is rebuilding the customer-facing web app of a two-sided marketplace: multi-step listing and checkout flows, search with filters, and a seller dashboard. The hire owns screens from design hand-off to tested release and agrees API contracts with the backend engineers. Stack: React 18 with Next.js, TypeScript, SCSS modules, SWR and Redux Toolkit, Jest and React Testing Library, REST APIs."
+}

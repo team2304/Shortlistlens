@@ -1,0 +1,75 @@
+{
+  "id": "req-qa",
+  "title": "QA Engineer (Manual, Web and API)",
+  "level": "Mid-level, 2+ years",
+  "must_haves": [
+    {
+      "id": "mh-qa-years",
+      "text": "2 or more years of hands-on software testing in a QA role",
+      "kind": "experience-years",
+      "min_years": 2,
+      "weight": 5
+    },
+    {
+      "id": "mh-web-testing",
+      "text": "Tested web applications: functional, regression, cross-browser or exploratory testing",
+      "kind": "skill",
+      "min_years": null,
+      "weight": 4
+    },
+    {
+      "id": "mh-test-docs",
+      "text": "Wrote and maintained test documentation: test cases, checklists or test plans",
+      "kind": "skill",
+      "min_years": null,
+      "weight": 3
+    },
+    {
+      "id": "mh-bug-reporting",
+      "text": "Reported and tracked defects in a bug tracker (Jira, YouTrack, Redmine or similar)",
+      "kind": "skill",
+      "min_years": null,
+      "weight": 3
+    },
+    {
+      "id": "mh-api-testing",
+      "text": "Tested APIs or the server side of a client-server application (Postman, Swagger, browser dev tools, or checking HTTP requests and responses)",
+      "kind": "skill",
+      "min_years": null,
+      "weight": 3
+    }
+  ],
+  "nice_to_haves": [
+    {
+      "id": "nh-mobile-testing",
+      "text": "Tested iOS or Android mobile applications",
+      "kind": "skill",
+      "min_years": null,
+      "weight": 2
+    },
+    {
+      "id": "nh-sql",
+      "text": "Used SQL queries to check or prepare test data in a database",
+      "kind": "skill",
+      "min_years": null,
+      "weight": 1
+    },
+    {
+      "id": "nh-test-design",
+      "text": "Applied named test design techniques (equivalence partitioning, boundary values, decision tables, pairwise or state transitions)",
+      "kind": "skill",
+      "min_years": null,
+      "weight": 1
+    }
+  ],
+  "deal_breakers": [],
+  "location": "Fully remote; at least 4 hours of overlap with Central European Time",
+  "notice_period_max_days": 30,
+  "interview_loop": [
+    "Recruiter screen: role, tools, location and stated notice period (20 min)",
+    "Practical: write test cases and two bug reports for a small web form, then check one API call in Postman (60 min)",
+    "Technical: test design, client-server basics and simple SQL (45 min)",
+    "Hiring manager: a release the candidate tested end to end, asked as structured STAR questions (45 min)"
+  ],
+  "team_context": "A product team of 8 developers and 2 QA engineers ships every two weeks: a web application for small-business payments plus companion iOS and Android apps. The hire joins as the second QA engineer, owns test coverage for two product areas, keeps the regression suite current, and works with developers and the product owner from requirement review to release. Tools: Jira, TestRail, Postman, browser dev tools, a proxy for mobile traffic, read-only SQL access to the staging database."
+}
