@@ -182,6 +182,13 @@ def test_identity_check_skips_external_by_default(tmp_path):
     assert run_check("identity_check.py", "--root", tmp_path).returncode == 1
 
 
+def test_identity_check_scans_folders_named_external_outside_data(tmp_path):
+    fixture = tmp_path / "tests" / "fixtures" / "external" / "a.txt"
+    fixture.parent.mkdir(parents=True)
+    fixture.write_text("Contact: priya.k@" + "gmail.com\n", encoding="utf-8")
+    assert run_check("identity_check.py", "--root", tmp_path).returncode == 1
+
+
 def test_identity_check_hides_matched_value(tmp_path):
     address = "priya.k@" + "gmail.com"
     f = tmp_path / "resume.txt"

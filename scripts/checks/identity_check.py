@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_DIRS = ["data", "eval", "tests"]
-SKIP_DIRS = {"private", "external", "__pycache__"}
+SKIP_ROOTS = {("data", "private"), ("data", "external")}  # never read; real data lives there
 SUFFIXES = {".txt", ".md", ".json", ".jsonl", ".csv", ".py", ".yaml", ".yml", ".html"}
 
 EMAIL = re.compile(r"[\w.+-]+@([\w-]+(?:\.[\w-]+)+)")
@@ -37,7 +37,8 @@ def files(paths: list[str], root: Path) -> list[Path]:
                 for p in base.rglob("*")
                 if p.is_file()
                 and p.suffix in SUFFIXES
-                and not SKIP_DIRS & set(p.relative_to(base).parts)
+                and p.relative_to(root).parts[:2] not in SKIP_ROOTS
+                and "__pycache__" not in p.parts
             ]
     return out
 
