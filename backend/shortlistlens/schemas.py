@@ -179,7 +179,7 @@ class QuoteTally(BaseModel):
     def valid(self) -> int:
         return self.exact + self.whitespace - self.instruction_overlap
 
-    def add(self, other: "QuoteTally") -> "QuoteTally":
+    def __add__(self, other: "QuoteTally") -> "QuoteTally":
         return QuoteTally(
             **{k: getattr(self, k) + getattr(other, k) for k in type(self).model_fields}
         )
