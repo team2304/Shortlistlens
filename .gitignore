@@ -39,3 +39,6 @@ data/external/
 !eval/datasets/**/*.docx
 !tests/fixtures/**/*.pdf
 !tests/fixtures/**/*.docx
+
+# Run records may hold synthetic quotes; never commit them anywhere
+*.raw.jsonl

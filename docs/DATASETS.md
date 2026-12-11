@@ -23,7 +23,19 @@ A dataset is approved only if all of these hold:
 - **Source pages:** [card](https://huggingface.co/datasets/lang-uk/recruitment-dataset-candidate-profiles-english) and [paper](https://aclanthology.org/2024.unlp-1.2).
 - **Licence:** [MIT](https://opensource.org/license/mit). It is in the card metadata, and the paper's abstract says the data is "accessible under the MIT license".
 - **Collection and consent:** Djinni, a Ukrainian IT job platform, shared its 2020–2023 data with the authors. The paper says the platform has "a strict policy requiring registration through anonymized profiles only", and that contributors can ask for their data to be deleted. The paper does not say candidates consented to the research release.
-- **Personal details:** CVs that contained phone numbers, emails, addresses or social links were dropped (under 0.2% of CVs). Names were not removed: the paper's Table 3 counts name mentions in about 3.85% of English CVs; check this against our filter's count. A small share mention gender, age or religion (paper §4); [a later paper](https://arxiv.org/html/2508.21179v1) also lists marital and military status.
+- **Personal details:** CVs that contained phone numbers, emails, addresses or social links were dropped (under 0.2% of CVs). Names were not removed: the paper's Table 3 counts name mentions in about 3.85% of English CVs. A small share mention gender, age or religion (paper §4); [a later paper](https://arxiv.org/html/2508.21179v1) also lists marital and military status.
+- **Checked at fetch (2026-12-11, sampler filter v1, aggregates only):**
+  - 210,250 rows; SHA-256 matched the pin. Columns: Position, Moreinfo, Looking For, Highlights, Primary Keyword, English Level, Experience Years, CV, CV_lang, id.
+  - Primary Keyword has 41 values, plus 43 rows without one. The largest groups are JavaScript (33,980), QA (25,089), Design (15,068), Project Manager (12,499) and Java (11,463); Python has 7,588.
+  - Our filter excluded:
+    - 4,766 rows (2.3%) on name patterns. That is fewer than the paper's 3.85%, so the regex misses some names, and the labeller still skips any that remain.
+    - 6,514 rows (3.1%) on protected-attribute words.
+    - 33,855 rows (16.1%) on contact patterns. This is far above the paper's "under 0.2%" because our filter also counts any URL, phone-like run and the words github, linkedin, telegram, skype, whatsapp and viber.
+    - 4,078 rows on length (outside 300–6,000 rendered characters).
+  - 161,037 rows are eligible.
+- **Smoke split (ADR-007):** `eval/datasets/real/djinni-cv-en.smoke.json`, seed 20261211.
+  - It holds 5 ids (3 with Python as the primary keyword, 2 with others), reserved from eval. The Phase 1 sampler must exclude them.
+  - Rendered length is 758–3,016 characters (median 1,433).
 - **Size, language and region:** 210,250 English profiles from the Ukrainian IT market. CV text is short: the median is about 750 characters ([column statistics](https://datasets-server.huggingface.co/statistics?dataset=lang-uk/recruitment-dataset-candidate-profiles-english&config=default&split=train), read without opening any row).
 - **Labels:** no hiring outcomes (the paper lists "Unlabelled data" as a limitation). There are self-reported experience years (0–11), a role keyword (41 values) and English level.
 - **Gated:** no (the API reports `gated: false`).

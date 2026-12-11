@@ -1,0 +1,26 @@
+Aarav Mehta
+aarav.mehta@example.com | +91-00000-10001 | github.com/sl-demo-aarav
+
+Summary
+Backend engineer with 7 years of Python, building payment and order APIs.
+
+Experience
+Senior Software Engineer, Northwind Payments (Mar 2022 - Present)
+- Own the refunds service: a FastAPI REST API backed by PostgreSQL that handles 30k refund requests a day.
+- Designed the refunds schema and wrote Alembic migrations; tuned slow SQL queries with EXPLAIN.
+- Wrote pytest unit and integration tests for every endpoint; coverage went from 48% to 85%.
+- Moved the service from a single VM to Docker containers on AWS ECS.
+- On the on-call rota: added Prometheus alerts and fixed a production timeout that was dropping 2% of refunds.
+- Cut p95 latency from 900 ms to 180 ms by batching database writes.
+
+Software Engineer, Bluefin Retail (Jul 2019 - Feb 2022)
+- Built and maintained Django REST Framework APIs for the order-tracking app.
+- Moved email sending to Celery workers with Redis as the broker.
+- Wrote unittest suites for the pricing module.
+- Shipped weekly releases through a Jenkins pipeline and handled production bug fixes.
+
+Education
+B.Tech in Computer Science, Riverside Institute of Technology (2015 - 2019)
+
+Skills
+Python, FastAPI, Django, PostgreSQL, MySQL, Celery, Redis, Docker, AWS, pytest, Git

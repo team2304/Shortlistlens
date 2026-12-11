@@ -3,9 +3,14 @@ name = "shortlistlens"
 version = "0.1.0"
 description = "Local-first AI screening copilot: evidence for every judgement, a human makes every decision."
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "pydantic>=2.9",
+]
 
 [dependency-groups]
+data = [
+    "pyarrow>=18",
+]
 dev = ["pytest>=8", "ruff>=0.8", "pre-commit>=4", "detect-secrets>=1.5"]
 
 [build-system]

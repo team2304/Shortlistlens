@@ -38,3 +38,30 @@ Format: `ADR-NNN · date · decision · why · rejected`. Append only; to change
 - Decision: the first product code is a CLI-only walking skeleton: parse text, redact, one extraction call, one match call covering every requirement, and a score computed in code from verdicts and weights (at most 3 LLM calls per resume), with every quote verified by `quote_in_source()`. It runs on two sets with separate jobs. The shown demo uses 5 synthetic resumes in `data/synthetic/demo/` (strong, partial, weak, one with protected-attribute markers, one with a hidden instruction plus its clean twin). The real proof runs locally on a 5-profile `smoke` split of djinni-cv-en, disjoint from the 60 evaluation profiles; only ids and aggregates are committed. The requisition is the Talent Head's own Python Backend Engineer (mid-level) intake, not one of the 3 eval requisitions. Acceptance: 100% verbatim quotes on all 10 resumes, planted markers proven gone before the scoring call, identical verdicts for the injection twin, time per resume printed, and no accuracy claims. Phase 1 (eval foundation) follows.
 - Why: an end-to-end slice shows early whether the 90 s per resume budget and the quote verification hold on real text, before labels and eval harnesses are built on top. Keeping the smoke profiles out of the 60 and the demo resumes out of every eval set protects the Talent Head's blind labelling.
 - Rejected: building the eval foundation first; running the skeleton on dev profiles (it would break blind labelling); showing real profiles in the demo (rule 6); PDF or DOCX input in the skeleton (it comes with the Phase 1 manifest check).
+
+**ADR-008 · 2026-12-11 · After the walking skeleton: CPU speed plan, protected-word rows, prompt versioning**
+- Decision 1 (speed): cut tokens now, choose the model after the dev eval.
+  - `extract_v2` (prompt-change skill) drops education and certificates, caps item counts and keeps reasons short; it is measured against v1 on the same 10 resumes.
+  - Extract leaves the scoring path only if match quality holds on the Phase 1 dev eval.
+  - The product target becomes batch mode: 50 resumes overnight on the owner's laptop, with progress shown. 90 s per resume stays a reported stretch goal that doesn't block.
+  - The README says plainly that the tool runs CPU-only.
+- Decision 2 (sampler): from Phase 1, real profiles that mention protected attributes are kept as their own tagged group, with a leak rate reported separately. Profiles matching name patterns are still excluded. The labeller flags any leak instead of skipping it silently.
+- Decision 3 (prompts): a prompt changes only as a new version file with a changelog. It is measured before and after on the demo and smoke sets (and on dev once it exists), and the Talent Head signs it off.
+- Why:
+  - The skeleton measured 260–270 s per resume for 9b and ~127 s for 4b, CPU only. Output length is a cost we can cut today; 9b vs 4b is a quality call that needs labels.
+  - Redaction has to be proven on real messy text, not only on fixtures. An untagged mix would hide the leak rate in the averages.
+- Rejected:
+  - keeping 9b and only relaxing the target (it gives up a cheap gain);
+  - switching to 4b on agreement alone (agreement between models is not accuracy);
+  - keeping the protected-word filter (it hides the cases that matter most);
+  - editing prompts in place.
+
+**ADR-009 · 2026-12-12 · extract_v2 becomes the default; match_v2 waits for dev labels**
+- Decision 1: `extract_v2` replaces `extract_v1` as the default extract prompt. `extract_v1` stays runnable through `--extract-prompt` so old run records can be reproduced. The measurement is in `eval/PROMPT_CHANGES.md`. Every prompt-change gate passed on qwen3.5:9b: shown quotes 100% verified, the raw quote rate held, 0 unparsed calls, 0 of 32 planted markers, and the injection twin identical. Extract got 22% faster (demo) and 55% faster (smoke).
+- Conditions (Talent Head):
+  - The 40/40 verdict agreement with v1 says nothing about extract quality, because match doesn't read extract output.
+  - On smoke, raw quotes fell from 53 to 34 because fewer items came back. That is a coverage question, not a pass. From Phase 1, run-eval records count outputs that hit a cap (8 jobs, 15 skills, 5 projects), and the dev field spot check measures coverage.
+- Decision 2: `match_v2` (shorter reasons) waits for the first Phase 1 dev eval. Match verdicts are exactly what the dev labels measure, and the batch target is already met (50 resumes × about 183 s is about 2.5 h).
+- Rejected:
+  - waiting for dev labels before switching extract (demo and smoke were the agreed bar for this change);
+  - changing match before the merge (it could only be checked against v1 agreement).
