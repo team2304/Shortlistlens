@@ -53,18 +53,29 @@ SYSTEM = (
 )
 
 
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Refuse every redirect: the smoke test talks only to the local Ollama server."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+# No proxies (HTTP_PROXY and friends are ignored) and no redirects: requests stay local.
+OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
+
+
 def post(path: str, body: dict) -> dict:
     assert HOST.startswith("http://127.0.0.1")  # local only, by design
     req = urllib.request.Request(  # noqa: S310 - fixed local URL
         HOST + path, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"}
     )
-    with urllib.request.urlopen(req, timeout=600) as resp:  # noqa: S310 - fixed local URL
+    with OPENER.open(req, timeout=600) as resp:
         return json.loads(resp.read())
 
 
 def get(path: str) -> dict:
     assert HOST.startswith("http://127.0.0.1")  # local only, by design
-    with urllib.request.urlopen(HOST + path, timeout=30) as resp:  # noqa: S310 - fixed local URL
+    with OPENER.open(HOST + path, timeout=30) as resp:
         return json.loads(resp.read())
 
 
