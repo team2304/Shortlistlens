@@ -19,6 +19,7 @@ from datetime import date, datetime
 from pathlib import Path
 
 from shortlistlens.llm import DEFAULT_MODEL, LLM, OllamaTransport
+from shortlistlens.pipeline.match import NOT_VERIFIED
 from shortlistlens.schemas import QuoteTally, Requisition
 from shortlistlens.screen import ScreenResult, screen_one
 
@@ -86,7 +87,10 @@ def print_result(r: ScreenResult, aggregate_only: bool) -> None:
             if v.reason:
                 print(f"      reason: {v.reason}")
             if v.note:
-                print(f"      note: {v.note}")
+                review = (
+                    "; no evidence shown; needs recruiter review" if v.note == NOT_VERIFIED else ""
+                )
+                print(f"      note: {v.note}{review}")
     counts = {k: sum(v.verdict == k for v in r.verdicts) for k in LABEL}
     print("  verdicts: " + ", ".join(f"{LABEL[k]} {n}" for k, n in counts.items()))
     print(
@@ -94,14 +98,17 @@ def print_result(r: ScreenResult, aggregate_only: bool) -> None:
         + (f" ({r.fit.incomplete_note})" if not r.fit.complete else "")
     )
     if r.fit.unverified:
-        print(f"  not shown because the quote could not be verified: {', '.join(r.fit.unverified)}")
+        print(f"  no verifiable quote, needs recruiter review: {', '.join(r.fit.unverified)}")
     print(f"  redactions: {r.redaction_counts or 'none'}")
     if r.format_chars_removed:
         print(f"  {r.format_chars_removed} hidden formatting character(s) removed")
     if r.instruction_lines:
         print(f"  {r.instruction_lines} line(s) read like instructions to software; "
               "they were treated as resume text and never used as evidence")  # fmt: skip
-    print(f"  profile: {r.profile.status}, dropped quotes {r.profile.dropped_quotes}")
+    print(f"  profile: {r.profile.status}")
+    if r.profile.dropped_quotes:
+        print(f"  {r.profile.dropped_quotes} extracted item(s) dropped: no verifiable quote; "
+              "needs recruiter review")  # fmt: skip
     print(f"  extract quotes: {tally_line(r.extract_tally)}")
     print(f"  match quotes:   {tally_line(r.match_stats.tally)}")
     print(f"  shown quotes verified: {rate(*r.shown_quotes_verified)}")

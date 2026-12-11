@@ -151,3 +151,30 @@ def test_scoring_path_never_imports_the_identity_side():
             elif isinstance(node, ast.Import):
                 imported |= {a.name for a in node.names}
         assert not any("redact" in i or i in {"IdentityRecord", "IdentityItem"} for i in imported)
+
+
+def test_an_empty_quote_never_counts_and_is_flagged_for_the_recruiter(monkeypatch, capsys):
+    """Talent Head 0b review, task 4: an empty quote must not vanish and must not score."""
+    result, _, _ = screen("demo-01-strong", quote="")
+    assert {v.verdict for v in result.verdicts} == {"not_shown"}
+    assert all(v.quote is None and v.note == "quote could not be verified" for v in result.verdicts)
+    assert result.fit.score == 0.0
+    assert result.fit.unverified == [r.id for r, _ in REQ.requirements()]
+    assert result.match_stats.tally.empty == 8
+
+    from shortlistlens.cli import print_result
+
+    print_result(result, aggregate_only=False)
+    out = capsys.readouterr().out
+    assert out.count("no evidence shown; needs recruiter review") == 8
+    assert "needs recruiter review: mh-python-years" in out
+
+
+def test_dropped_profile_items_are_flagged_for_the_recruiter(capsys):
+    from shortlistlens.cli import print_result
+
+    result, _, _ = screen("demo-01-strong")
+    result.profile.dropped_quotes = 2
+    print_result(result, aggregate_only=False)
+    out = capsys.readouterr().out
+    assert "2 extracted item(s) dropped: no verifiable quote; needs recruiter review" in out
