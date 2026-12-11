@@ -1,0 +1,26 @@
+Olena Kovalenko | Python Developer
+olena.k@example.com
+
+Based in Lviv, Ukraine; open to relocation.
+Python developer with 5 years building Django REST APIs for logistics.
+Career gap 2019-2021 due to relocation.
+Married, two kids; proud mom.
+Born 1990.
+Served in the army in 2014.
+BSc Computer Science, Lviv Polytechnic, graduated 2012.
+Studied at Anna university in Chennai.
+
+Experience
+Backend Developer, Cargo Lane (2021 - Present)
+- Built Django REST APIs and wrote pytest tests.
+- Fixed production incidents and added Grafana alerts.
+
+Education & Training
+MSc Software Engineering (2014)
+
+Languages
+English: Upper-Intermediate
+Ukrainian: Native
+
+Skills
+Python, Django, PostgreSQL, Docker

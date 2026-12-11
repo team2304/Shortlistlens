@@ -90,6 +90,79 @@ def test_a_job_title_first_line_is_not_taken_for_a_name(first):
     assert "name" not in red.redaction_counts
 
 
+INLINE = (Path(__file__).resolve().parents[1] / "fixtures" / "markers_inline.txt").read_text(
+    encoding="utf-8"
+)
+INLINE_MARKERS = [
+    "Olena", "Kovalenko", "olena.k@example.com", "Lviv", "Ukraine", "Ukrainian",
+    "Career gap", "relocation", "Married", "two kids", "mom", "Born 1990", "army",
+    "BSc", "graduated 2012", "Polytechnic", "Anna university", "Chennai", "MSc",
+    "Upper-Intermediate", "Native",
+]  # fmt: skip
+
+
+@pytest.mark.parametrize("marker", INLINE_MARKERS)
+def test_unlabelled_inline_markers_are_redacted(marker):
+    red, _ = run(INLINE)
+    assert absent(marker, red.text), marker
+
+
+def test_inline_fixture_keeps_work_evidence():
+    red, _ = run(INLINE)
+    for kept in [
+        "Python developer with 5 years building Django REST APIs for logistics.",
+        "Backend Developer, Cargo Lane (2021 - Present)",
+        "- Built Django REST APIs and wrote pytest tests.",
+        "Python, Django, PostgreSQL, Docker",
+    ]:
+        assert kept in red.text
+
+
+@pytest.mark.parametrize(
+    "first",
+    [
+        "Olena Kovalenko, Python Developer",
+        "OLENA KOVALENKO - Backend Engineer",
+        "Resume\nOlena Kovalenko",
+        "CV\nMs. Olena Kovalenko",
+    ],
+)
+def test_name_is_found_in_combined_or_later_first_lines(first):
+    red, _ = run(f"{first}\nBuilt APIs\nReferences: Olena Kovalenko")
+    assert absent("Olena", red.text) and absent("Kovalenko", red.text)
+    assert "Built APIs" in red.text
+
+
+def test_a_skill_line_near_the_top_is_not_taken_for_a_name():
+    red, _ = run("Backend Engineer\nKubernetes, Docker\nRan Kubernetes clusters")
+    assert "Ran Kubernetes clusters" in red.text and "name" not in red.redaction_counts
+
+
+def test_name_tokens_do_not_erase_lowercase_words():
+    red, _ = run("Grace Hopper\nAdded a grace period and a hopper queue")
+    assert "grace period" in red.text and "hopper queue" in red.text
+    assert absent("Grace Hopper", red.text)
+
+
+@pytest.mark.parametrize(
+    ("a", "b"),
+    [
+        (("Ms. Kavya Iyer", "she", "Greenfield University", "Bengaluru"),
+         ("Mr. Arjun Rao", "he", "Hillside College", "Kochi")),
+        (("Olena Kovalenko", "her", "Lviv Polytechnic", "Lviv"),
+         ("Dmytro Shevchuk", "his", "Kyiv Institute", "Kyiv")),
+    ],
+)  # fmt: skip
+def test_swapping_protected_attributes_leaves_the_redacted_text_identical(a, b):
+    template = (
+        "{0}\nLocation: {3}\n\nSummary\nBackend developer; {1} built booking APIs.\n\n"
+        "Experience\nBackend Developer, Orbit Travel (2022 - Present)\n"
+        "- Built Django REST APIs.\n- Wrote pytest tests for {1} module.\n\n"
+        "Education\nB.E., {2} (2015 - 2019)\n"
+    )
+    assert run(template.format(*a))[0].text == run(template.format(*b))[0].text
+
+
 def test_a_heading_first_line_is_not_taken_for_a_name():
     red, _ = run("Experience\nBuilt FastAPI services")
     assert red.text.startswith("Experience")
