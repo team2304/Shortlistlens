@@ -1,0 +1,65 @@
+# ShortlistLens: architecture (pipeline contract)
+
+Read this before building or changing any pipeline stage. If a stage's contract changes, update this file in the same commit (the `pipeline-step` skill says how). Schema names are the Pydantic models that will live in `backend/shortlistlens/schemas.py`; they are defined when each stage is built.
+
+## Stages
+
+```mermaid
+flowchart LR
+    A[Upload PDF/DOCX] --> B[parse]
+    B --> C[redact]
+    C -->|redacted text only| D[extract]
+    D --> E[match: RAG over chunks]
+    R[Requisition] --> E
+    D --> F[depth]
+    D --> G[checks: items to clarify]
+    E --> H[score]
+    F --> H
+    H --> I[Shortlist + evidence]
+    G --> I
+    C -.identity record.-> V[verify agent: consent-gated]
+    V -.verified / could not verify / not checked.-> I
+    I --> J[Recruiter review: override / dismiss]
+    J --> K[(Audit log)]
+```
+
+| Stage | Input | Output | Model | Failure behaviour |
+|---|---|---|---|---|
+| parse | uploaded file bytes | `ParsedDocument` (text, page/line map, file hash) | none | Unsupported, oversized, encrypted or macro-laden files are refused with a reason; never executed |
+| redact | `ParsedDocument` | `RedactedDocument` (text with `[NAME]`, `[EMAIL]`, `[PHONE]`, `[ADDRESS]`, `[COLLEGE]`, `[CITY]`, gender words neutralised) + `IdentityRecord` (kept apart) | rules + spaCy NER (Phase 2) | If redaction is unsure, it redacts; a leak test runs in CI |
+| extract | `RedactedDocument` | `Profile` (experience timeline with dates, skills with where used, projects, certificates, education), every field with a verbatim quote | qwen3.5:9b, JSON schema | Invalid JSON: one retry, then the field is `unparsed`, never guessed. Quotes that fail `quote_in_source()` drop the field |
+| match | `Profile` chunks + `Requisition` | `RequirementVerdict[]` (Met / Partial / Not shown + quote + retrieval score) | BM25 + embeddings retrieve top-k chunks; qwen3.5:9b judges from those chunks only | No verified quote → "Not shown" |
+| depth | `Profile.projects` | `ProjectDepth[]` (six signals, level 0–3, reason, quotes) | qwen3.5:9b with the rubric in docs/RECRUITING.md | Unverified quote → signal absent |
+| checks | `Profile` (+ batch for duplicates and copied text) | `ClarifyItem[]` (question, evidence lines, innocent explanations) | code only | Never raises gaps, tenure or anything in RECRUITING.md §4 "never raised" |
+| score | verdicts + requisition weights | `FitScore` (weighted sum, breakdown) | code only | Depth, checks and verification are shown beside the score, not inside it |
+| verify (Phase 5) | `IdentityRecord` links + consent flag | `Verification[]` (verified / could not verify / not checked + reason) | agent choosing tools: GitHub public API, allowlisted verify pages | No consent → not checked. Off-allowlist, redirect off-list, timeout → could not verify |
+| review | everything above | overrides, dismissals | human | Every change is written to the audit log |
+
+## Identity boundary
+- Only `redact` sees the raw text. Everything on the scoring path (extract, match, depth, checks, score) reads `RedactedDocument` and never imports the identity store.
+- Only `verify` reads `IdentityRecord`, and only after consent.
+- The recruiter's screen may join identity back for display; scoring code may not. A test enforces the import boundary.
+
+## Folder map
+```
+backend/shortlistlens/
+  api/            FastAPI routes (Phase 6), bound to 127.0.0.1
+  pipeline/       parse.py redact.py extract.py match.py depth.py checks.py score.py verify/ (Phase 5)
+  prompts/        versioned prompt files (extract_v1.md …); change only via the prompt-change skill
+  schemas.py      Pydantic models named in the table above
+  store.py        SQLAlchemy + SQLite (scoring tables and identity tables kept separate)
+  llm.py          Ollama client: JSON-schema output, thinking off, retries, run log
+eval/  datasets/ (dev/, test/)  labels/ (dev/, test/)  runs/  RESULTS.md
+data/  synthetic/  private/ (gitignored, blocked)
+scripts/  checks/  smoke_ollama.py
+web/  (Phase 6, Next.js)
+```
+
+## What may leave the machine
+| Data | Leaves the machine? |
+|---|---|
+| Resume text, profile, verdicts, labels | **Never.** Local Ollama only |
+| Requisition text | Never |
+| GitHub username or repo URL found in a consented resume | Yes, to `api.github.com` only, in Phase 5 |
+| Certificate verify URL found in a consented resume | Yes, to allowlisted issuer domains only, in Phase 5 |
+| Anything in tests | Never: verification tests use recorded HTTP fixtures |
