@@ -79,6 +79,17 @@ def test_name_ending_in_s_is_redacted_whole():
     assert absent("Agnes", red.text) and "Agne" not in red.text
 
 
+@pytest.mark.parametrize(
+    "first",
+    ["Senior Python Developer", "Backend Engineer", "Data Scientist", "Curriculum Vitae", "Resume"],
+)
+def test_a_job_title_first_line_is_not_taken_for_a_name(first):
+    red, _ = run(f"{first}\nBuilt Python services with Django")
+    assert red.text.startswith(first)
+    assert "Built Python services with Django" in red.text
+    assert "name" not in red.redaction_counts
+
+
 def test_a_heading_first_line_is_not_taken_for_a_name():
     red, _ = run("Experience\nBuilt FastAPI services")
     assert red.text.startswith("Experience")

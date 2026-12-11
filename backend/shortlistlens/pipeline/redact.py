@@ -41,6 +41,18 @@ _BLOCK_SECTIONS = {
 _TITLES = r"(?:Mr|Mrs|Ms|Miss|Mx|Dr|Shri|Smt|Sri|Kumari)\.?"
 _NAME_WORD = r"[A-Z][a-zA-Z'\-]+\.?"
 _NAME_LINE = re.compile(rf"^\s*(?:{_TITLES}\s+)?({_NAME_WORD}(?:\s+{_NAME_WORD}){{0,3}})\s*$")
+# A first line made of these words is a job title or document title, not a name; taking it
+# for one would redact words like "Python" across the whole resume.
+_NOT_A_NAME = {
+    "resume", "résumé", "cv", "curriculum", "vitae", "profile", "developer", "engineer",
+    "engineering", "programmer", "architect", "analyst", "scientist", "designer", "manager",
+    "lead", "head", "consultant", "intern", "trainee", "specialist", "administrator", "admin",
+    "tester", "qa", "devops", "sre", "senior", "junior", "middle", "principal", "staff",
+    "software", "backend", "back-end", "frontend", "front-end", "fullstack", "full-stack",
+    "full", "stack", "web", "mobile", "data", "machine", "learning", "cloud", "python", "java",
+    "javascript", "golang", "go", "ruby", "php", "android", "ios", "net", "c", "product",
+    "project", "technical", "systems", "security", "network", "database", "student", "graduate",
+}  # fmt: skip
 _FIELD = re.compile(
     r"^\s*(?:name|full name|address|permanent address|current address|present address|"
     r"location|city|hometown|home town|native place|place of birth|dob|d\.o\.b\.?|"
@@ -133,7 +145,7 @@ def redact(doc: ParsedDocument) -> tuple[RedactedDocument, IdentityRecord]:
         if first_content:
             first_content = False
             m = _NAME_LINE.match(line)
-            if m:
+            if m and not _NOT_A_NAME & {w.lower().strip(".") for w in m.group(1).split()}:
                 take_name(m.group(1))
                 out.append(remove("name", line))
                 continue
