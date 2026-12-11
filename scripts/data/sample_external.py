@@ -8,7 +8,12 @@ Splits:
   smoke  5 profiles for the walking skeleton (ADR-007): never labelled, never in eval.
          Their ids are reserved: the Phase 1 sampler must exclude every id in
          eval/datasets/real/<id>.smoke.json, so smoke and the 60 eval profiles are disjoint.
-  dev, test  Phase 1 (not built yet).
+  dev, test  djinni-cv-en only, Phase 1 (EVAL_FAMILIES): 60 profiles, 40 dev and 20 test, in
+         3 role families of 14 primary-keyword profiles plus 6 hard negatives. Profiles that
+         mention protected attributes are kept as a tagged group (ADR-008); name and contact
+         matches stay excluded. `--split dev` records the draw in
+         eval/datasets/real/djinni-cv-en.sample.json and renders dev texts by family;
+         `--split test` renders test texts only if the draw matches that record.
   ads    djinni-jd-en only: 5 job ads per role family, for the Talent Head to read and rewrite
          as our own requisitions (eval/requisitions/). The company name is masked as [COMPANY];
          ads with contact details, URLs, handles or recruiter names are skipped.
@@ -127,6 +132,133 @@ def draw_smoke(rows: list[dict], seed: int) -> tuple[list[dict], Counter, Counte
         if not any(need.values()):
             break
     return chosen, reasons, keywords
+
+
+# Phase 1 eval sample (Talent Head plan, 2026-12-12). Per family: 14 primary-keyword profiles
+# (protected-word profiles among them, tagged) and 6 hard negatives from neighbouring keywords.
+EVAL_FAMILIES = {
+    "python-backend": {"primary": "Python", "dev": 10, "test": 4,
+                       "protected": {"dev": 2, "test": 0},
+                       "neighbours": ["Data Science", "Node.js"]},
+    "js-frontend": {"primary": "JavaScript", "dev": 9, "test": 5,
+                    "protected": {"dev": 1, "test": 1}, "neighbours": ["Node.js", "Design"]},
+    "qa": {"primary": "QA", "dev": 9, "test": 5,
+           "protected": {"dev": 1, "test": 1}, "neighbours": ["QA Automation", "Support"]},
+}  # fmt: skip
+NEIGHBOUR_PICKS = {"dev": 2, "test": 1}
+TEST_SHARE = (7, 20)  # an id lands in test if its seeded hash mod 20 is below 7
+
+
+def split_of(seed: int, item_id: str) -> str:
+    """Fixed per id and seed, before any draw, so an exclusion never moves another item."""
+    share, base = TEST_SHARE
+    return "test" if int(order_key(seed, "split", item_id), 16) % base < share else "dev"
+
+
+def draw_eval(
+    rows: list[dict], seed: int, reserved: set | frozenset = frozenset(),
+    excluded: set | frozenset = frozenset(),
+) -> list[dict]:  # fmt: skip
+    """The 60-profile dev/test draw. Raises ValueError if any pool is too small."""
+    pools: dict[tuple[str, bool, str], list[str]] = {}
+    for r in rows:
+        item_id = str(r["id"])
+        if item_id in reserved or item_id in excluded or (r.get("CV_lang") or "en") != "en":
+            continue
+        reason = exclusion(render(r))
+        if reason not in (None, "protected"):
+            continue
+        key = (r.get("Primary Keyword") or "(none)", reason == "protected", split_of(seed, item_id))
+        pools.setdefault(key, []).append(item_id)
+    for ids in pools.values():
+        ids.sort(key=lambda i: order_key(seed, "pick", i))
+
+    taken: set[str] = set()
+    items: list[dict] = []
+
+    def take(keyword, protected, split, n, family, group):
+        pool = [i for i in pools.get((keyword, protected, split), []) if i not in taken]
+        if len(pool) < n:
+            kind = "protected-word " if protected else ""
+            raise ValueError(f"pool {keyword!r} ({kind}{split}) has {len(pool)}, needs {n}")
+        for item_id in pool[:n]:
+            taken.add(item_id)
+            items.append({"id": item_id, "split": split, "family": family, "group": group,
+                          "tagged_protected": protected})  # fmt: skip
+
+    for family, plan in EVAL_FAMILIES.items():
+        for split in ("dev", "test"):
+            tagged = plan["protected"][split]
+            take(plan["primary"], True, split, tagged, family, "primary")
+            take(plan["primary"], False, split, plan[split] - tagged, family, "primary")
+            for keyword in plan["neighbours"]:
+                take(keyword, False, split, NEIGHBOUR_PICKS[split], family, "neighbour")
+    return items
+
+
+def _ids_in(path: Path, key: str) -> set[str]:
+    if not path.exists():
+        return set()
+    data = json.loads(path.read_text(encoding="utf-8"))
+    entries = data.get(key, []) if isinstance(data, dict) else data
+    return {e["id"] if isinstance(e, dict) else str(e) for e in entries}
+
+
+def run_eval(split: str, seed: int, root: Path = ROOT, rows: list[dict] | None = None) -> dict:
+    """Render one split of the eval sample. dev records the draw; test must match it."""
+    dataset = "djinni-cv-en"
+    pin = PINS[dataset]
+    real = root / "eval" / "datasets" / "real"
+    reserved = _ids_in(real / f"{dataset}.smoke.json", "ids")
+    excluded = _ids_in(real / f"{dataset}.exclusions.json", "exclusions")
+    rows = rows if rows is not None else load_rows(dataset)
+    items = draw_eval(rows, seed, reserved=reserved, excluded=excluded)
+    dest = real / f"{dataset}.sample.json"
+    if split == "test":
+        if not dest.exists():
+            raise ValueError("no recorded draw: run the dev split first")
+        recorded = json.loads(dest.read_text(encoding="utf-8"))
+        if [(i["id"], i["split"]) for i in recorded["items"]] != [
+            (i["id"], i["split"]) for i in items
+        ]:
+            raise ValueError("this draw differs from the recorded sample; splits are fixed")
+    by_id = {str(r["id"]): r for r in rows}
+    out = root / "data" / "external" / dataset / "sample" / split
+    for old in out.rglob("*.txt") if out.exists() else []:
+        old.unlink()
+    lengths = []
+    for item in items:
+        if item["split"] != split:
+            continue
+        text = render(by_id[item["id"]])
+        lengths.append(len(text))
+        (out / item["family"]).mkdir(parents=True, exist_ok=True)
+        (out / item["family"] / f"{_safe_id(item['id'])}.txt").write_text(text, encoding="utf-8")
+    manifest = {
+        "dataset": dataset,
+        "pin": f"{dataset}@{pin.revision[:12]}",
+        "seed": seed,
+        "filter_version": FILTER_VERSION,
+        "renderer_version": RENDERER_VERSION,
+        "plan": EVAL_FAMILIES,
+        "reserved_smoke_ids": len(reserved),
+        "excluded_ids": len(excluded),
+        "counts": {s: sum(i["split"] == s for i in items) for s in ("dev", "test")}
+        | {
+            f"tagged_protected_{s}": sum(i["split"] == s and i["tagged_protected"] for i in items)
+            for s in ("dev", "test")
+        },  # fmt: skip
+        "items": items,
+    }
+    if split == "dev":
+        manifest["dev_rendered_chars"] = (
+            {"min": min(lengths), "median": statistics.median(lengths), "max": max(lengths)}
+            if lengths
+            else {}
+        )
+        real.mkdir(parents=True, exist_ok=True)
+        dest.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    return manifest
 
 
 AD_FAMILIES = {"python-backend": "Python", "js-frontend": "JavaScript", "qa": "QA"}
@@ -332,6 +464,22 @@ def main(argv: list[str]) -> int:
             print(f"{fam}: {len(ids)} ads: {', '.join(ids)}")
         print(f"experience bands: {m['chosen_experience_bands']}")
         print(f"rendered chars: {m['rendered_chars']}")
+        return 0
+    if args.split in ("dev", "test"):
+        if args.dataset != "djinni-cv-en":
+            print("refused: dev and test splits exist only for djinni-cv-en")
+            return 2
+        try:
+            m = run_eval(args.split, args.seed)
+        except ValueError as err:
+            print(f"refused: {err}")
+            return 2
+        print(f"split {args.split}: dev {m['counts']['dev']}, test {m['counts']['test']}; "
+              f"tagged protected dev {m['counts']['tagged_protected_dev']}, "
+              f"test {m['counts']['tagged_protected_test']}; reserved smoke "
+              f"{m['reserved_smoke_ids']}, excluded {m['excluded_ids']}")  # fmt: skip
+        if args.split == "dev":
+            print(f"dev rendered chars: {m['dev_rendered_chars']}")
         return 0
     if args.split != "smoke" or args.dataset != "djinni-cv-en":
         print("not built yet: only the djinni-cv-en smoke split exists (dev/test: Phase 1)")

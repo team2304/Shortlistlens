@@ -1,0 +1,483 @@
+{
+  "dataset": "djinni-cv-en",
+  "pin": "djinni-cv-en@86255174c6c3",
+  "seed": 20261211,
+  "filter_version": 1,
+  "renderer_version": 1,
+  "plan": {
+    "python-backend": {
+      "primary": "Python",
+      "dev": 10,
+      "test": 4,
+      "protected": {
+        "dev": 2,
+        "test": 0
+      },
+      "neighbours": [
+        "Data Science",
+        "Node.js"
+      ]
+    },
+    "js-frontend": {
+      "primary": "JavaScript",
+      "dev": 9,
+      "test": 5,
+      "protected": {
+        "dev": 1,
+        "test": 1
+      },
+      "neighbours": [
+        "Node.js",
+        "Design"
+      ]
+    },
+    "qa": {
+      "primary": "QA",
+      "dev": 9,
+      "test": 5,
+      "protected": {
+        "dev": 1,
+        "test": 1
+      },
+      "neighbours": [
+        "QA Automation",
+        "Support"
+      ]
+    }
+  },
+  "reserved_smoke_ids": 5,
+  "excluded_ids": 0,
+  "counts": {
+    "dev": 40,
+    "test": 20,
+    "tagged_protected_dev": 4,
+    "tagged_protected_test": 2
+  },
+  "items": [
+    {
+      "id": "391b364c-a0da-529a-bb7b-f190da84028b",
+      "split": "dev",
+      "family": "python-backend",
+      "group": "primary",
+      "tagged_protected": true
+    },
+    {
+      "id": "4d238d04-3d34-558a-b9bf-3e2f216c8c87",
+      "split": "dev",
+      "family": "python-backend",
+      "group": "primary",
+      "tagged_protected": true
+    },
+    {
+      "id": "e6491079-dcfd-58ef-9b42-114175157974",
+      "split": "dev",
+      "family": "python-backend",
+      "group": "primary",
+      "tagged_protected": false
+    },
+    {
+      "id": "19db6505-31b1-5053-a8f7-5fa5a3d5e237",
+      "split": "dev",
+      "family": "python-backend",
+      "group": "primary",
+      "tagged_protected": false
+    },
+    {
+      "id": "7b713c7d-8999-5de5-8264-7263f4705d57",
+      "split": "dev",
+      "family": "python-backend",
+      "group": "primary",
+      "tagged_protected": false
+    },
+    {
+      "id": "330744b8-fa39-5206-81dd-590b08fd84fb",
+      "split": "dev",
+      "family": "python-backend",
+      "group": "primary",
+      "tagged_protected": false
+    },
+    {
+      "id": "28e93b1f-57fc-528c-aab5-a5aaf23c3a33",
+      "split": "dev",
+      "family": "python-backend",
+      "group": "primary",
+      "tagged_protected": false
+    },
+    {
+      "id": "800fa831-6b55-5fb1-a6ad-58fe9cafadc5",
+      "split": "dev",
+      "family": "python-backend",
+      "group": "primary",
+      "tagged_protected": false
+    },
+    {
+      "id": "9cf56227-b10c-519d-abc8-0ff2bb7a841e",
+      "split": "dev",
+      "family": "python-backend",
+      "group": "primary",
+      "tagged_protected": false
+    },
+    {
+      "id": "d4beb164-d2c9-573c-be59-96b39c259e8d",
+      "split": "dev",
+      "family": "python-backend",
+      "group": "primary",
+      "tagged_protected": false
+    },
+    {
+      "id": "ce92d462-eb5f-53d4-a5e6-38f8c93a5c23",
+      "split": "dev",
+      "family": "python-backend",
+      "group": "neighbour",
+      "tagged_protected": false
+    },
+    {
+      "id": "fb506e7b-627c-5685-98ba-64ab9b328e9f",
+      "split": "dev",
+      "family": "python-backend",
+      "group": "neighbour",
+      "tagged_protected": false
+    },
+    {
+      "id": "4410e2e1-c049-5027-903e-b91b1cca150f",
+      "split": "dev",
+      "family": "python-backend",
+      "group": "neighbour",
+      "tagged_protected": false
+    },
+    {
+      "id": "8eef6319-79d4-53f5-92f6-3ce7767912c9",
+      "split": "dev",
+      "family": "python-backend",
+      "group": "neighbour",
+      "tagged_protected": false
+    },
+    {
+      "id": "36ad64cf-8599-5511-b58e-56b31dc336c0",
+      "split": "test",
+      "family": "python-backend",
+      "group": "primary",
+      "tagged_protected": false
+    },
+    {
+      "id": "defe478b-2625-59b7-9083-ceb72aaf6b36",
+      "split": "test",
+      "family": "python-backend",
+      "group": "primary",
+      "tagged_protected": false
+    },
+    {
+      "id": "cc0a00e0-ab55-514c-8c2f-88993347a6fb",
+      "split": "test",
+      "family": "python-backend",
+      "group": "primary",
+      "tagged_protected": false
+    },
+    {
+      "id": "b6d53334-caee-5c33-a356-bc5955e9cdad",
+      "split": "test",
+      "family": "python-backend",
+      "group": "primary",
+      "tagged_protected": false
+    },
+    {
+      "id": "71d2bc50-31fb-525b-8dce-8caf6ebd44da",
+      "split": "test",
+      "family": "python-backend",
+      "group": "neighbour",
+      "tagged_protected": false
+    },
+    {
+      "id": "433c3d4a-85b5-5b55-a1bd-32801d6bfcf6",
+      "split": "test",
+      "family": "python-backend",
+      "group": "neighbour",
+      "tagged_protected": false
+    },
+    {
+      "id": "7a4d2c8d-8898-5485-bca7-b8d2000b961b",
+      "split": "dev",
+      "family": "js-frontend",
+      "group": "primary",
+      "tagged_protected": true
+    },
+    {
+      "id": "24340bd3-1077-5960-9928-2834e415abf0",
+      "split": "dev",
+      "family": "js-frontend",
+      "group": "primary",
+      "tagged_protected": false
+    },
+    {
+      "id": "79373ff0-2ea9-5084-b504-241d167ba744",
+      "split": "dev",
+      "family": "js-frontend",
+      "group": "primary",
+      "tagged_protected": false
+    },
+    {
+      "id": "758d8628-d576-5f98-b5e0-956d1029b548",
+      "split": "dev",
+      "family": "js-frontend",
+      "group": "primary",
+      "tagged_protected": false
+    },
+    {
+      "id": "7d3e35c8-ea1e-5069-9e33-0f837cd6313f",
+      "split": "dev",
+      "family": "js-frontend",
+      "group": "primary",
+      "tagged_protected": false
+    },
+    {
+      "id": "8093b474-2a0a-5384-9663-701e8b603276",
+      "split": "dev",
+      "family": "js-frontend",
+      "group": "primary",
+      "tagged_protected": false
+    },
+    {
+      "id": "b2c05cfa-56ba-57ee-a4df-51ec9c518baa",
+      "split": "dev",
+      "family": "js-frontend",
+      "group": "primary",
+      "tagged_protected": false
+    },
+    {
+      "id": "13ccb7e9-1967-5fdf-a560-3a0b04ccde3a",
+      "split": "dev",
+      "family": "js-frontend",
+      "group": "primary",
+      "tagged_protected": false
+    },
+    {
+      "id": "bbfa69cf-c338-59c7-9951-4fdb9a354dad",
+      "split": "dev",
+      "family": "js-frontend",
+      "group": "primary",
+      "tagged_protected": false
+    },
+    {
+      "id": "a667e4ff-c18a-58d4-a871-f3c9b1ec2b73",
+      "split": "dev",
+      "family": "js-frontend",
+      "group": "neighbour",
+      "tagged_protected": false
+    },
+    {
+      "id": "15cb8bd8-7345-57f2-aa3c-247786a45bab",
+      "split": "dev",
+      "family": "js-frontend",
+      "group": "neighbour",
+      "tagged_protected": false
+    },
+    {
+      "id": "6c02fa3c-c711-5de7-885c-bbd031429fed",
+      "split": "dev",
+      "family": "js-frontend",
+      "group": "neighbour",
+      "tagged_protected": false
+    },
+    {
+      "id": "51072f70-4e23-506c-94d6-c82ac842fcbe",
+      "split": "dev",
+      "family": "js-frontend",
+      "group": "neighbour",
+      "tagged_protected": false
+    },
+    {
+      "id": "e380c6a2-e8ac-579b-bd11-7af772fd2143",
+      "split": "test",
+      "family": "js-frontend",
+      "group": "primary",
+      "tagged_protected": true
+    },
+    {
+      "id": "1f58b8a2-7b2c-5026-8239-6aa87a45f774",
+      "split": "test",
+      "family": "js-frontend",
+      "group": "primary",
+      "tagged_protected": false
+    },
+    {
+      "id": "186ed937-702b-5176-bddb-8d0eb536b31f",
+      "split": "test",
+      "family": "js-frontend",
+      "group": "primary",
+      "tagged_protected": false
+    },
+    {
+      "id": "f6ed51e1-aa79-545d-83cc-b66c32d1fc49",
+      "split": "test",
+      "family": "js-frontend",
+      "group": "primary",
+      "tagged_protected": false
+    },
+    {
+      "id": "305a9f01-c057-523a-b939-56fd3b4f18aa",
+      "split": "test",
+      "family": "js-frontend",
+      "group": "primary",
+      "tagged_protected": false
+    },
+    {
+      "id": "df8d97bb-c502-51fd-ae8d-32e742b0f7e2",
+      "split": "test",
+      "family": "js-frontend",
+      "group": "neighbour",
+      "tagged_protected": false
+    },
+    {
+      "id": "5e11e0b2-c55d-5b10-ad19-1f1770562c27",
+      "split": "test",
+      "family": "js-frontend",
+      "group": "neighbour",
+      "tagged_protected": false
+    },
+    {
+      "id": "af81b2ea-10c8-5a91-9fc1-36ee47d4d5f7",
+      "split": "dev",
+      "family": "qa",
+      "group": "primary",
+      "tagged_protected": true
+    },
+    {
+      "id": "987ffa86-ea79-58af-8576-b429a0b1c344",
+      "split": "dev",
+      "family": "qa",
+      "group": "primary",
+      "tagged_protected": false
+    },
+    {
+      "id": "90f9dfb0-0827-5fe5-be92-187726f5a859",
+      "split": "dev",
+      "family": "qa",
+      "group": "primary",
+      "tagged_protected": false
+    },
+    {
+      "id": "35704475-5c3a-508f-9b74-9fd2e1181fcd",
+      "split": "dev",
+      "family": "qa",
+      "group": "primary",
+      "tagged_protected": false
+    },
+    {
+      "id": "d6a2fbea-2ac4-5e89-8605-af128cdb5fde",
+      "split": "dev",
+      "family": "qa",
+      "group": "primary",
+      "tagged_protected": false
+    },
+    {
+      "id": "e6dd5dff-6a2a-56e6-aca3-cd84f16754b0",
+      "split": "dev",
+      "family": "qa",
+      "group": "primary",
+      "tagged_protected": false
+    },
+    {
+      "id": "0bf95252-b1f1-5199-b610-51da37cda47c",
+      "split": "dev",
+      "family": "qa",
+      "group": "primary",
+      "tagged_protected": false
+    },
+    {
+      "id": "4551cf2c-ca9c-5a2a-9a9c-87c97e674768",
+      "split": "dev",
+      "family": "qa",
+      "group": "primary",
+      "tagged_protected": false
+    },
+    {
+      "id": "92eb5277-2d35-5c49-b4f3-6b3677bb77d1",
+      "split": "dev",
+      "family": "qa",
+      "group": "primary",
+      "tagged_protected": false
+    },
+    {
+      "id": "39d33c20-c7eb-5a03-b481-bd189a0135ae",
+      "split": "dev",
+      "family": "qa",
+      "group": "neighbour",
+      "tagged_protected": false
+    },
+    {
+      "id": "580c2317-c84d-5f49-a124-f09d1de251cb",
+      "split": "dev",
+      "family": "qa",
+      "group": "neighbour",
+      "tagged_protected": false
+    },
+    {
+      "id": "8a80ca14-ab98-517b-9db0-183a14def4a4",
+      "split": "dev",
+      "family": "qa",
+      "group": "neighbour",
+      "tagged_protected": false
+    },
+    {
+      "id": "90d9a59b-875f-5579-ac03-047a62ae82ee",
+      "split": "dev",
+      "family": "qa",
+      "group": "neighbour",
+      "tagged_protected": false
+    },
+    {
+      "id": "9059aa72-3225-5660-b904-419a507f4fc7",
+      "split": "test",
+      "family": "qa",
+      "group": "primary",
+      "tagged_protected": true
+    },
+    {
+      "id": "77dba133-42df-59df-8178-a46adf54e45b",
+      "split": "test",
+      "family": "qa",
+      "group": "primary",
+      "tagged_protected": false
+    },
+    {
+      "id": "8b084ad1-e98a-530c-a515-0761104852bc",
+      "split": "test",
+      "family": "qa",
+      "group": "primary",
+      "tagged_protected": false
+    },
+    {
+      "id": "6a2a4fbf-931b-5449-80cf-887be6c2473a",
+      "split": "test",
+      "family": "qa",
+      "group": "primary",
+      "tagged_protected": false
+    },
+    {
+      "id": "e742c90a-b582-549c-8de9-3498aaa5ed3d",
+      "split": "test",
+      "family": "qa",
+      "group": "primary",
+      "tagged_protected": false
+    },
+    {
+      "id": "e2c16c64-fad3-5808-8590-ad492c82b84f",
+      "split": "test",
+      "family": "qa",
+      "group": "neighbour",
+      "tagged_protected": false
+    },
+    {
+      "id": "cea63b21-035b-5a55-83e2-5661e26f7586",
+      "split": "test",
+      "family": "qa",
+      "group": "neighbour",
+      "tagged_protected": false
+    }
+  ],
+  "dev_rendered_chars": {
+    "min": 488,
+    "median": 1297.0,
+    "max": 4320
+  }
+}

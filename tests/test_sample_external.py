@@ -90,9 +90,9 @@ def test_test_split_is_refused_without_talent_head_approval(capsys):
     assert "refused" in capsys.readouterr().out
 
 
-def test_dev_split_is_not_built_yet(capsys):
-    assert sampler.main(["djinni-cv-en", "--split", "dev"]) == 2
-    assert "not built yet" in capsys.readouterr().out
+def test_dev_split_exists_only_for_candidate_profiles(capsys):
+    assert sampler.main(["djinni-jd-en", "--split", "dev"]) == 2
+    assert "djinni-cv-en" in capsys.readouterr().out
 
 
 # --- djinni-jd-en ads (Phase 1 task 2) --------------------------------------------------------
@@ -165,3 +165,112 @@ def test_run_ads_writes_texts_locally_and_only_ids_to_the_manifest(tmp_path):
 def test_ads_split_only_exists_for_job_ads(capsys):
     assert sampler.main(["djinni-cv-en", "--split", "ads"]) == 2
     assert "ads" in capsys.readouterr().out
+
+
+# --- djinni-cv-en dev/test sample (Phase 1 task 4) --------------------------------------------
+
+SHE = BODY + " she"  # passes every filter except the protected-word one
+
+
+def pool():
+    rows, n = [], 0
+    spec = [("Python", 60, BODY), ("JavaScript", 60, BODY), ("QA", 60, BODY),
+            ("Python", 15, SHE), ("JavaScript", 15, SHE), ("QA", 15, SHE),
+            ("Data Science", 20, BODY), ("Node.js", 30, BODY), ("Design", 20, BODY),
+            ("QA Automation", 20, BODY), ("Support", 20, BODY), ("Java", 20, BODY),
+            ("Python", 10, BODY + " My name is Somebody."),
+            ("Python", 10, BODY + " dev@example.com")]  # fmt: skip
+    for kw, count, cv in spec:
+        for _ in range(count):
+            rows.append(row(n, keyword=kw, cv=cv))
+            n += 1
+    return rows
+
+
+def draw(rows=None, **kw):
+    return sampler.draw_eval(rows if rows is not None else pool(), seed=7, **kw)
+
+
+def test_eval_draw_matches_the_talent_head_plan():
+    items = draw()
+    assert len(items) == 60 and len({i["id"] for i in items}) == 60
+    assert sum(i["split"] == "dev" for i in items) == 40
+    for fam, (dev, test) in {"python-backend": (14, 6), "js-frontend": (13, 7),
+                             "qa": (13, 7)}.items():  # fmt: skip
+        mine = [i for i in items if i["family"] == fam]
+        assert [sum(i["split"] == s for i in mine) for s in ("dev", "test")] == [dev, test]
+        assert sum(i["group"] == "primary" for i in mine) == 14
+        assert sum(i["group"] == "neighbour" for i in mine) == 6
+    tagged = [i for i in items if i["tagged_protected"]]
+    assert sorted(i["split"] for i in tagged) == ["dev"] * 4 + ["test"] * 2
+    assert all(i["group"] == "primary" for i in tagged)
+
+
+def test_eval_draw_is_deterministic_and_order_free():
+    a, b = draw(), draw(list(reversed(pool())))
+    assert [(i["id"], i["split"]) for i in a] == [(i["id"], i["split"]) for i in b]
+    assert {i["id"] for i in a} != {i["id"] for i in sampler.draw_eval(pool(), seed=8)}
+
+
+def test_eval_draw_keeps_names_contacts_smoke_and_excluded_ids_out():
+    rows = pool()
+    by_id = {r["id"]: r for r in rows}
+    first = draw(rows)
+    reserved, excluded = {first[0]["id"]}, {first[1]["id"]}
+    items = draw(rows, reserved=reserved, excluded=excluded)
+    ids = {i["id"] for i in items}
+    assert not ids & (reserved | excluded)
+    for i in items:
+        reason = sampler.exclusion(sampler.render(by_id[i["id"]]))
+        assert reason == ("protected" if i["tagged_protected"] else None)
+
+
+def test_excluding_one_item_moves_no_other_item_between_splits():
+    rows = pool()
+    before = {i["id"]: i["split"] for i in draw(rows)}
+    gone = next(i for i, s in before.items() if s == "dev")
+    after = {i["id"]: i["split"] for i in draw(rows, excluded={gone})}
+    assert all(after[i] == s for i, s in before.items() if i != gone)
+    assert {i for i, s in after.items() if s == "test"} == {
+        i for i, s in before.items() if s == "test"
+    }
+
+
+def test_eval_draw_fails_loudly_when_a_pool_is_short():
+    rows = [r for r in pool() if r["Primary Keyword"] != "Support"]
+    with pytest.raises(ValueError, match="Support"):
+        draw(rows)
+
+
+def test_run_eval_dev_writes_dev_texts_by_family_and_ids_only(tmp_path):
+    m = sampler.run_eval("dev", 7, root=tmp_path, rows=pool())
+    base = tmp_path / "data/external/djinni-cv-en/sample"
+    dev = sorted(p.relative_to(base / "dev").as_posix() for p in (base / "dev").rglob("*.txt"))
+    assert dev == sorted(f"{i['family']}/{i['id']}.txt" for i in m["items"] if i["split"] == "dev")
+    assert not (base / "test").exists()
+    text = (tmp_path / "eval/datasets/real/djinni-cv-en.sample.json").read_text()
+    assert "Django" not in text and "Python Developer" not in text
+    assert json.loads(text)["counts"]["dev"] == 40
+
+
+def test_committed_eval_sample_is_disjoint_from_smoke_and_matches_the_plan():
+    real = ROOT / "eval/datasets/real"
+    m = json.loads((real / "djinni-cv-en.sample.json").read_text(encoding="utf-8"))
+    smoke = set(json.loads((real / "djinni-cv-en.smoke.json").read_text(encoding="utf-8"))["ids"])
+    ids = [i["id"] for i in m["items"]]
+    assert len(ids) == len(set(ids)) == 60 and not set(ids) & smoke
+    assert m["pin"] == "djinni-cv-en@" + sampler.PINS["djinni-cv-en"].revision[:12]
+    assert m["counts"] == {"dev": 40, "test": 20, "tagged_protected_dev": 4,
+                           "tagged_protected_test": 2}  # fmt: skip
+    assert m["plan"] == sampler.EVAL_FAMILIES and m["seed"] == 20261211
+
+
+def test_run_eval_test_needs_the_recorded_draw(tmp_path):
+    with pytest.raises(ValueError, match="dev"):
+        sampler.run_eval("test", 7, root=tmp_path, rows=pool())
+    sampler.run_eval("dev", 7, root=tmp_path, rows=pool())
+    m = sampler.run_eval("test", 7, root=tmp_path, rows=pool())
+    test_dir = tmp_path / "data/external/djinni-cv-en/sample/test"
+    assert len(list(test_dir.rglob("*.txt"))) == 20 == m["counts"]["test"]
+    with pytest.raises(ValueError, match="differs"):
+        sampler.run_eval("test", 8, root=tmp_path, rows=pool())
