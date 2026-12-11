@@ -32,7 +32,7 @@ A dataset is approved only if all of these hold:
   - file `data/train-00000-of-00001.parquet`
   - size 237,415,736 bytes
   - SHA-256 `a7b1378e0b231507c377659bf2c80fa4ba60c4e31e1107b13425d103879ecc3b`
-- **Our allowed uses:** the real track (R): 60 profiles, filtered and stratified, seed 20261211, dev 40 / test 20; labelling by the talent-head (AI); error analysis on dev; fairness swaps and injection copies under a synthetic header, kept local; spot check of field accuracy on 20 dev profiles.
+- **Our allowed uses:** the real track (R): 60 profiles, filtered and stratified, seed 20261211, dev 40 / test 20; labelling by the talent-head (AI); error analysis on dev; fairness swaps and injection copies under a synthetic header, kept local; spot check of field accuracy on 20 dev profiles; a 5-profile smoke set for the walking skeleton (ADR-007), disjoint from the 60, never labelled, never in eval.
 - **Never-uses:** committed text, screenshots or demo; re-identification attempts; web searches about a profile; model training.
 - **Rendered fields:** position, "Experience: N years (self-reported)", highlights, CV text, more info.
 - **Excluded fields:** English level (a proxy); "Looking For" (preferences, possibly salary); role keyword (used for sampling only).
