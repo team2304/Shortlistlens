@@ -93,3 +93,75 @@ def test_test_split_is_refused_without_talent_head_approval(capsys):
 def test_dev_split_is_not_built_yet(capsys):
     assert sampler.main(["djinni-cv-en", "--split", "dev"]) == 2
     assert "not built yet" in capsys.readouterr().out
+
+
+# --- djinni-jd-en ads (Phase 1 task 2) --------------------------------------------------------
+
+AD_BODY = "We build a logistics platform. You will design REST APIs in Django and FastAPI. " * 5
+
+
+def ad(i, keyword="Python", text=AD_BODY, company="Acmeforge", **kw):
+    base = {"id": f"ad{i:03d}", "Position": "Middle Python Engineer", "Long Description": text,
+            "Company Name": company, "Exp Years": "3y", "Primary Keyword": keyword,
+            "English Level": "upper", "Published": "2023-01-01",
+            "Long Description_lang": "en"}  # fmt: skip
+    return base | kw
+
+
+def test_render_ad_keeps_role_fields_and_masks_the_company():
+    text = sampler.render_ad(ad(1, text=AD_BODY + " Join ACMEFORGE today."))
+    assert text.startswith("Position: Middle Python Engineer\nExperience: 3y\n")
+    assert "acmeforge" not in text.lower() and "[COMPANY]" in text
+    assert "upper" not in text and "2023-01-01" not in text
+
+
+def test_render_ad_leaves_short_company_names_alone():
+    assert "[COMPANY]" not in sampler.render_ad(ad(1, company="AI"))
+
+
+@pytest.mark.parametrize(
+    ("text", "reason"),
+    [
+        ("short", "length"),
+        (AD_BODY + " Send your CV to jobs@example.com", "contact"),
+        (AD_BODY + " Apply at https://example.com/apply", "contact"),
+        (AD_BODY + " Questions? Telegram the recruiter", "contact"),
+        (AD_BODY + " My name is Somebody, the recruiter.", "name"),
+        (AD_BODY + " Regards,\nSomebody", "name"),
+        (AD_BODY + " She will onboard you", None),  # ads describe roles, not people
+        (AD_BODY, None),
+    ],
+)
+def test_ad_exclusion_reasons(text, reason):
+    assert sampler.ad_exclusion(sampler.render_ad(ad(1, text=text))) == reason
+
+
+def test_ad_draw_takes_five_per_family_deterministically():
+    rows = [ad(i, keyword=k) for i, k in enumerate(["Python", "JavaScript", "QA", "Java"] * 10)]
+    rows.append(ad(900, text=AD_BODY + " jobs@example.com"))
+    a, reasons, _ = sampler.draw_ads(rows, seed=7)
+    b, _, _ = sampler.draw_ads(list(reversed(rows)), seed=7)
+    assert {f: [r["id"] for r in rs] for f, rs in a.items()} == {
+        f: [r["id"] for r in rs] for f, rs in b.items()
+    }
+    assert set(a) == set(sampler.AD_FAMILIES) and all(len(rs) == 5 for rs in a.values())
+    assert all(r["Primary Keyword"] == sampler.AD_FAMILIES[f] for f, rs in a.items() for r in rs)
+    assert reasons["contact"] == 1
+
+
+def test_run_ads_writes_texts_locally_and_only_ids_to_the_manifest(tmp_path):
+    rows = [ad(i, keyword=k) for i, k in enumerate(["Python", "JavaScript", "QA"] * 6)]
+    m = sampler.run_ads(7, root=tmp_path, rows=rows)
+    base = tmp_path / "data/external/djinni-jd-en/sample/ads"
+    files = sorted(p.relative_to(base).as_posix() for p in base.rglob("*.txt"))
+    assert len(files) == 15
+    assert files == sorted(f"{f}/{i}.txt" for f, ids in m["ids"].items() for i in ids)
+    manifest = (tmp_path / "eval/datasets/real/djinni-jd-en.ads.json").read_text()
+    assert "Django" not in manifest and "Acmeforge" not in manifest and "Middle" not in manifest
+    pin = sampler.PINS["djinni-jd-en"]
+    assert json.loads(manifest)["pin"] == "djinni-jd-en@" + pin.revision[:12]
+
+
+def test_ads_split_only_exists_for_job_ads(capsys):
+    assert sampler.main(["djinni-cv-en", "--split", "ads"]) == 2
+    assert "ads" in capsys.readouterr().out

@@ -1,0 +1,102 @@
+{
+  "dataset": "djinni-jd-en",
+  "pin": "djinni-jd-en@b56a6054c10f",
+  "split": "ads",
+  "seed": 20261211,
+  "filter_version": 1,
+  "renderer_version": 1,
+  "families": {
+    "python-backend": "Python",
+    "js-frontend": "JavaScript",
+    "qa": "QA"
+  },
+  "ids": {
+    "python-backend": [
+      "efe24246-6a1e-50c3-8550-1f1ddfb8cbfd",
+      "fa1a5f5b-75bf-57ec-a73c-80c35ff57e03",
+      "35757f78-68cc-5089-8fbc-e06ad7cb7906",
+      "91874f7d-007d-5c4f-b672-eab6e11133a1",
+      "14b0c18f-374d-59dd-8a5d-2949208a7526"
+    ],
+    "js-frontend": [
+      "21518823-af2c-5177-9b6b-49d2a0501408",
+      "9b2d42fb-2fd1-54af-bc68-d179b8e72f09",
+      "b413479a-487a-5ac2-9cf9-ba398f2e7abd",
+      "b1df2141-a81b-5756-a8ff-8dbe4c376950",
+      "92dbb818-7055-5bd3-99ec-6e22e4e35baa"
+    ],
+    "qa": [
+      "2d21c40a-52ad-5530-811c-23f8d5187f63",
+      "389a7582-7d01-5d27-8c5a-de940fb1f284",
+      "9d35bff6-c460-5807-9cf4-e78007e1a59d",
+      "0c62a3e5-d9ee-5cfb-8bf9-dc07a7c39c07",
+      "b63a2f13-c254-5e88-9f14-d429127aaded"
+    ]
+  },
+  "counts": {
+    "rows": 141897,
+    "contact": 3712,
+    "eligible": 26567,
+    "length": 61,
+    "name": 72
+  },
+  "chosen_experience_bands": {
+    "1y": 3,
+    "2y": 1,
+    "3y": 9,
+    "5y": 1,
+    "no_exp": 1
+  },
+  "primary_keyword_counts": {
+    "JavaScript": 17903,
+    "Java": 8712,
+    "DevOps": 7979,
+    ".NET": 7826,
+    "Other": 7536,
+    "QA Automation": 7047,
+    "Marketing": 6933,
+    "QA": 6774,
+    "Node.js": 6416,
+    "PHP": 5740,
+    "Python": 5735,
+    "Project Manager": 4618,
+    "HR": 4063,
+    "Design": 4020,
+    "Sales": 4014,
+    "C++": 3743,
+    "Business Analyst": 3679,
+    "Support": 2819,
+    "Android": 2651,
+    "iOS": 2398,
+    "Data Science": 2262,
+    "Product Manager": 1939,
+    "Lead": 1861,
+    "Ruby": 1834,
+    "Golang": 1747,
+    "Sysadmin": 1694,
+    "SQL": 1459,
+    "Data Engineer": 1451,
+    "Unity": 1165,
+    "Lead Generation": 840,
+    "Security": 830,
+    "Data Analyst": 767,
+    "Recruiter": 604,
+    "Artist": 554,
+    "Scala": 492,
+    "Technical Writing": 426,
+    "SEO": 423,
+    "Flutter": 392,
+    "Scrum Master": 231,
+    "Salesforce": 165,
+    "Rust": 151,
+    "Block-chain": 1,
+    "SAP": 1,
+    "React": 1,
+    "Product Owner": 1
+  },
+  "rendered_chars": {
+    "min": 708,
+    "median": 1402,
+    "max": 2547
+  }
+}
