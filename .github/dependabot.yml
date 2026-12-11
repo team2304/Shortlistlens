@@ -1,0 +1,11 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  # Python dependencies from uv.lock: alerts and update PRs only; the owner merges them.
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: weekly

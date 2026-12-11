@@ -4,16 +4,18 @@ Synthetic data and fixtures may only use:
 - emails at example.com / example.org / example.net
 - phone numbers in reserved fictional patterns: +91-00000-NNNNN or 555-01NN
 
-Usage: identity_check.py [paths...]   (default: data/, eval/, tests/)
+Usage: identity_check.py [paths...] [--root DIR]   (default: data/, eval/, tests/ under the root)
+Findings name the file and line, never the matched value.
 """
 
+import argparse
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_DIRS = ["data", "eval", "tests"]
-SKIP_DIRS = {"private", "__pycache__"}
+SKIP_ROOTS = {("data", "private"), ("data", "external")}  # never read; real data lives there
 SUFFIXES = {".txt", ".md", ".json", ".jsonl", ".csv", ".py", ".yaml", ".yml", ".html"}
 
 EMAIL = re.compile(r"[\w.+-]+@([\w-]+(?:\.[\w-]+)+)")
@@ -23,17 +25,20 @@ PHONE = re.compile(r"(?<![\w-])(\+?\d[\d\s().-]{8,}\d)(?![\w-])")
 FICTIONAL_PHONE = re.compile(r"^(\+91-00000-\d{5}|(\+1[ -])?555-01\d\d)$")
 
 
-def files(args: list[str]) -> list[Path]:
-    if args:
-        return [Path(a) for a in args]
+def files(paths: list[str], root: Path) -> list[Path]:
+    if paths:
+        return [Path(a) for a in paths]
     out = []
     for d in DEFAULT_DIRS:
-        base = ROOT / d
+        base = root / d
         if base.exists():
             out += [
                 p
                 for p in base.rglob("*")
-                if p.is_file() and p.suffix in SUFFIXES and not SKIP_DIRS & set(p.parts)
+                if p.is_file()
+                and p.suffix in SUFFIXES
+                and p.relative_to(root).parts[:2] not in SKIP_ROOTS
+                and "__pycache__" not in p.parts
             ]
     return out
 
@@ -45,8 +50,12 @@ def looks_like_phone(raw: str) -> bool:
 
 
 def main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("paths", nargs="*")
+    parser.add_argument("--root", type=Path, default=ROOT)
+    args = parser.parse_args(argv)
     hits = 0
-    for path in files(argv):
+    for path in files(args.paths, args.root):
         try:
             lines = path.read_text(encoding="utf-8").splitlines()
         except (UnicodeDecodeError, OSError):
@@ -55,12 +64,15 @@ def main(argv: list[str]) -> int:
             for m in EMAIL.finditer(line):
                 if not ALLOWED_DOMAINS.match(m.group(1)):
                     hits += 1
-                    print(f"{path}:{n}: email '{m.group(0)}' -> use @example.com")
+                    print(f"{path}:{n}: email domain is not example.com/.org/.net")
             for m in PHONE.finditer(line):
                 raw = m.group(1).strip()
                 if looks_like_phone(raw) and not FICTIONAL_PHONE.match(raw):
                     hits += 1
-                    print(f"{path}:{n}: phone '{raw}' -> use +91-00000-NNNNN or 555-01NN")
+                    print(
+                        f"{path}:{n}: phone number is not a fictional pattern"
+                        " (+91-00000-NNNNN or 555-01NN)"
+                    )
     return 1 if hits else 0
 
 

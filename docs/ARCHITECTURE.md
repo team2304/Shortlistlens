@@ -50,7 +50,7 @@ backend/shortlistlens/
   store.py        SQLAlchemy + SQLite (scoring tables and identity tables kept separate)
   llm.py          Ollama client: JSON-schema output, thinking off, retries, run log
 eval/  datasets/ (dev/, test/)  labels/ (dev/, test/)  runs/  RESULTS.md
-data/  synthetic/  private/ (gitignored, blocked)
+data/  synthetic/  external/ (gitignored: <id>/raw never read, <id>/sample, <id>/derived)  private/ (gitignored, blocked)
 scripts/  checks/  smoke_ollama.py
 web/  (Phase 6, Next.js)
 ```
@@ -58,8 +58,10 @@ web/  (Phase 6, Next.js)
 ## What may leave the machine
 | Data | Leaves the machine? |
 |---|---|
-| Resume text, profile, verdicts, labels | **Never.** Local Ollama only |
-| Requisition text | Never |
+| Uploaded resumes, their profiles and verdicts, requisition text (product use) | Never. Local Ollama only. |
+| Approved public dataset files | Downloaded only: an HTTPS GET of a pinned file. Nothing is uploaded. |
+| The evaluation sample of an approved dataset | Read by the LLM labelling reviewer (hosted API) for labelling and dev error analysis only. The product processes it with local models only. |
+| Synthetic data; real-track labels (ids, verdicts, spans); metrics | Committed to the repo |
 | GitHub username or repo URL found in a consented resume | Yes, to `api.github.com` only, in Phase 5 |
 | Certificate verify URL found in a consented resume | Yes, to allowlisted issuer domains only, in Phase 5 |
 | Anything in tests | Never: verification tests use recorded HTTP fixtures |

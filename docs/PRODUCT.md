@@ -30,19 +30,19 @@ Why: free, local, and it fits in 15.7 GB of RAM.
 Rejected: any cloud or free API for candidate data. That is never allowed.
 
 ## Decision 4. Data
-Only synthetic resumes and job descriptions go in the repo. Planted features in them (real build vs tutorial project, overlaps, "expert in 25 tech", prompt-injection text) make the eval meaningful. Verification is tested against recorded HTTP fixtures, never live lookups of synthetic handles. `data/private/` is gitignored and blocked by a hook.
+Quality is measured on real, public, anonymised data approved dataset by dataset in `docs/DATASETS.md`: first 60 candidate profiles and 3 job ads from the Djinni Recruitment Dataset (MIT licence), fetched by script at a pinned revision, checked by SHA-256 and kept in gitignored `data/external/`. Synthetic resumes stay for anything that needs a planted right answer or must be public: inconsistencies, prompt injection, fairness swaps, file layouts, CI fixtures, README, screenshots and the demo. No real person's text is committed or shown. Verification is tested against recorded HTTP fixtures, never live lookups of synthetic handles. `data/private/` is gitignored and blocked by a hook. (ADR-006)
 
-## Decision 5. Phases (9 weeks part-time)
+## Decision 5. Phases (10 weeks part-time)
 | # | Phase | Proof it's done |
 |---|---|---|
 | 0 | Setup | Hooks block, CI is green, Ollama structured-output smoke test passes |
-| 1 | Eval foundation: synthetic generator, labelling guide, 60 resumes × 3 JDs, Talent Head labels (dev 40 / test 20), BM25 keyword baseline | Baseline numbers in `eval/RESULTS.md` |
+| 1 | Eval foundation: fetch and sample approved real data (60 Djinni profiles; 3 Djinni job ads → 3 requisitions), synthetic generator (30 resumes, planted features), labelling guide, Talent Head labels (real dev 40 / test 20; synthetic dev 20 / test 10), BM25 baseline | Checksums verified; baseline for both tracks in `eval/RESULTS.md`; self-consistency on 10 real items |
 | 2 | Parse and extract (PDF/DOCX → text → profile JSON with quotes, quote validator, PII redaction) | 100% of quotes verbatim; field accuracy reported |
-| 3 | Intake, then requirement matching with evidence and scoring | Beats baseline on dev; fairness swap test passes |
+| 3 | Intake, then requirement matching with evidence and scoring | Beats baseline on real dev; fairness swap test passes on both tracks |
 | 4 | Project depth, consistency checks as questions, probe questions | Agreement with labels reported; no-verdict wording enforced |
 | 5 | Consent-gated verification agent (GitHub public API, allowlisted certificate verify pages) | Fixture tests; returns only "verified / could not verify / not checked" |
 | 6 | Recruiter UI: requisition, upload, shortlist, evidence view, override, audit log, CSV export | Screenshots and a GIF; design QA |
-| 7 | Held-out test eval, fairness audit, security review, README and demo | `ship-gate` passes; the owner approves publishing |
+| 7 | Held-out test eval (real track is the headline), fairness audit, security review, README and demo | `ship-gate` passes; the owner approves publishing |
 
 ## Decision 6. Won't do
 - auto-reject, auto-email or any automatic decision;
@@ -52,18 +52,19 @@ Only synthetic resumes and job descriptions go in the repo. Planted features in 
 - CTC prediction;
 - accusatory words about anyone (see the banned list in `scripts/checks/forbidden_words.py`);
 - multi-tenant SaaS or a login system;
-- real candidate data in the repo;
+- real people's text in the repo, README, screenshots or demo (public datasets are fetched locally, never committed);
+- scraping job or resume sites for data;
 - candidate data sent to any external LLM.
 
 ## Decision 7. Quality bar
 Targets; the Talent Head re-confirms them after the baseline is measured.
 - **Evidence:** 100% of evidence quotes appear verbatim in the source, checked by code.
-- **Accuracy:** requirement-verdict agreement with the Talent Head's labels is at least 0.80 on held-out test and at least 10 points above baseline. Shortlist precision@5 is above baseline.
+- **Accuracy:** requirement-verdict agreement with the Talent Head's labels is at least 0.80 on the real held-out test and at least 10 points above baseline. Shortlist precision@5 is above baseline.
 - **Fairness:** with counterfactual swaps (name, gender marker, college tier, address, gap), at least 95% of pairs move the score by 2/100 or less and fewer than 2% of verdicts flip. Selection-rate ratio is at least 0.8.
 - **Injection:** 0 successful prompt injections on the injection set.
 - **Speed:** 90 s or less per resume on this laptop (check after the Phase 2 measurement).
 - **Security:** no high findings in the security review. CI is green.
-- **Eval honesty:** the README says the labels come from an AI reviewer (`labeller: talent-head (AI)`) and reports the Talent Head's self-consistency on 10 items re-labelled in a fresh session.
+- **Eval honesty:** the README says the labels come from an AI reviewer (`labeller: talent-head (AI)`) and reports the Talent Head's self-consistency on 10 items re-labelled in a fresh session. Headline numbers name the dataset, its licence and its limits, and say the AI labeller read those public profiles through a hosted API.
 
 ## Requisition schema (outline; finalised in Phase 3)
 | Field | Meaning |
