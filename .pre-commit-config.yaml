@@ -1,0 +1,35 @@
+# Local hooks only (no third-party hook repos are downloaded). Install once with:
+#   uv run python -m pre_commit install
+# Every hook runs through `uv run` so it uses the project's pinned tools.
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check
+        entry: uv run ruff check --force-exclude
+        language: system
+        types: [python]
+      - id: ruff-format
+        name: ruff format --check
+        entry: uv run ruff format --check --force-exclude
+        language: system
+        types: [python]
+      - id: forbidden-words
+        name: forbidden words (prompts, UI, user-facing strings)
+        entry: uv run python scripts/checks/forbidden_words.py
+        language: system
+        files: ^(backend/shortlistlens|web/(src|app|components))/
+      - id: identity-check
+        name: synthetic identities only
+        entry: uv run python scripts/checks/identity_check.py
+        language: system
+        files: ^(data|eval|tests)/
+      - id: large-files
+        name: no files over 5 MB
+        entry: uv run python scripts/checks/large_files.py
+        language: system
+      - id: detect-secrets
+        name: detect-secrets
+        entry: uv run python scripts/checks/secrets_scan.py
+        language: system
+        exclude: ^uv\.lock$
