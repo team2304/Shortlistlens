@@ -1,0 +1,224 @@
+"""Sample an approved dataset into rendered texts (ADR-006). Prints counts and ids, never text.
+
+Usage:
+  uv run python -I scripts/data/sample_external.py <id> --schema
+  uv run python -I scripts/data/sample_external.py djinni-cv-en --split smoke --seed 20261211
+
+Splits:
+  smoke  5 profiles for the walking skeleton (ADR-007): never labelled, never in eval.
+         Their ids are reserved: the Phase 1 sampler must exclude every id in
+         eval/datasets/real/<id>.smoke.json, so smoke and the 60 eval profiles are disjoint.
+  dev, test  Phase 1 (not built yet).
+
+Test-split rules (hard rule 9), in force before the first run:
+  - The test split is rendered only for a Talent Head labelling session or a run-eval run
+    the Talent Head approved; the sampler refuses `--split test` without
+    `--talent-head-approved`.
+  - Nothing here prints, logs or records profile text: ids, counts and lengths only.
+  - Splits are fixed once drawn; never move an id between splits.
+"""
+
+import argparse
+import hashlib
+import json
+import re
+import statistics
+import sys
+from collections import Counter
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from fetch_external import ROOT, raw_path, sha256_of  # noqa: E402
+from registry import PINS  # noqa: E402
+
+FILTER_VERSION = 1
+RENDERER_VERSION = 1
+MIN_CHARS, MAX_CHARS = 300, 6000
+SMOKE = {"Python": 3, "other": 2}
+
+_CONTACT = re.compile(
+    r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"  # email
+    r"|(?i:https?://|www\.)\S+|\b(?:[a-z0-9-]+\.)+(?:com|org|net|io|ua|dev|me)\b"  # url
+    r"|(?<![\w.])@[A-Za-z0-9_]{2,}"  # handle
+    r"|(?:\+?\d[\d\s().-]{8,}\d)"  # phone-like run (years are filtered out below)
+    r"|\b(?:telegram|skype|whatsapp|viber|linkedin|github)\b",
+    re.IGNORECASE,
+)
+_DIGIT_RUN = re.compile(r"[\d\s().+-]+")
+_NAME = re.compile(
+    r"\bmy name is\b|\bname\s*:|\bI(?:'m| am) [A-Z][a-z]+[,.]"
+    r"|\b(?:regards|sincerely),?\s*\n?\s*[A-Z][a-z]+",
+    re.IGNORECASE,
+)
+_PROTECTED = re.compile(
+    r"\b(?:he|she|his|her|him|hers|male|female|woman|women|man|men|girl|boy|mother|father|"
+    r"wife|husband|son|daughter|maternity|paternity|pregnan\w*|married|divorced|kids|"
+    r"children|child|religio\w*|christian|muslim|jewish|catholic|church|military|army|"
+    r"mobili[sz]\w*|veteran|armed forces|conscript\w*|disabilit\w*|disabled|citizenship|"
+    r"nationality|born in|years old)\b"
+    r"|\bage\s*:?\s*\d{2}\b",
+    re.IGNORECASE,
+)
+
+
+def render(row: dict) -> str:
+    """Rendered fields only (docs/DATASETS.md); English level, Looking For, keyword excluded."""
+    parts = [f"Position: {(row.get('Position') or '').strip()}"]
+    years = row.get("Experience Years")
+    if years is not None:
+        parts.append(f"Experience: {years:g} years (self-reported)")
+    for title, key in (("Highlights", "Highlights"), ("CV", "CV"), ("More info", "Moreinfo")):
+        value = (row.get(key) or "").strip()
+        if value:
+            parts += ["", title, value]
+    return "\n".join(parts) + "\n"
+
+
+def exclusion(text: str) -> str | None:
+    """Reason code if a rendered profile must be skipped, else None."""
+    if not (MIN_CHARS <= len(text) <= MAX_CHARS):
+        return "length"
+    for m in _CONTACT.finditer(text):
+        found = m.group(0)
+        if not _DIGIT_RUN.fullmatch(found) or _phone_like(found):  # digit runs: phones only
+            return "contact"
+    if _NAME.search(text):
+        return "name"
+    if _PROTECTED.search(text):
+        return "protected"
+    return None
+
+
+def _phone_like(s: str) -> bool:
+    digits = re.sub(r"\D", "", s)
+    years = re.fullmatch(r"\(?(?:19|20)\d\d\)?(?:\s*[-–]\s*\(?(?:19|20)\d\d\)?)*", s.strip())
+    return len(digits) >= 9 and not years
+
+
+def order_key(seed: int, split: str, item_id: str) -> str:
+    return hashlib.blake2b(f"{seed}:{split}:{item_id}".encode(), digest_size=16).hexdigest()
+
+
+def draw_smoke(rows: list[dict], seed: int) -> tuple[list[dict], Counter, Counter]:
+    reasons: Counter = Counter()
+    keywords: Counter = Counter()
+    eligible = []
+    for row in rows:
+        keywords[row.get("Primary Keyword") or "(none)"] += 1
+        if (row.get("CV_lang") or "en") != "en":
+            reasons["language"] += 1
+            continue
+        reason = exclusion(render(row))
+        if reason:
+            reasons[reason] += 1
+        else:
+            eligible.append(row)
+    reasons["eligible"] = len(eligible)
+    eligible.sort(key=lambda r: order_key(seed, "smoke", str(r["id"])))
+    chosen, need = [], dict(SMOKE)
+    for row in eligible:
+        group = "Python" if row.get("Primary Keyword") == "Python" else "other"
+        if need[group]:
+            need[group] -= 1
+            chosen.append(row)
+        if not any(need.values()):
+            break
+    return chosen, reasons, keywords
+
+
+def load_rows(dataset: str) -> list[dict]:
+    import pyarrow.parquet as pq
+
+    pin = PINS[dataset]
+    path = raw_path(pin)
+    if sha256_of(path) != pin.sha256:
+        raise SystemExit("raw file does not match the pinned SHA-256; re-fetch")
+    cols = ["id", "Position", "Highlights", "CV", "Moreinfo", "Primary Keyword",
+            "Experience Years", "CV_lang"]  # fmt: skip
+    return pq.read_table(path, columns=cols).to_pylist()
+
+
+def show_schema(dataset: str) -> int:
+    import pyarrow.parquet as pq
+
+    pin = PINS[dataset]
+    path = raw_path(pin)
+    if sha256_of(path) != pin.sha256:
+        print("raw file does not match the pinned SHA-256; re-fetch")
+        return 1
+    print(f"rows: {pq.read_metadata(path).num_rows}")
+    for field in pq.read_schema(path):
+        print(f"column: {field.name} ({field.type})")
+    return 0
+
+
+def run_smoke(dataset: str, seed: int, root: Path = ROOT, rows: list[dict] | None = None) -> dict:
+    pin = PINS[dataset]
+    rows = rows if rows is not None else load_rows(dataset)
+    chosen, reasons, keywords = draw_smoke(rows, seed)
+    out_dir = root / "data" / "external" / dataset / "sample" / "smoke"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for old in out_dir.glob("*.txt"):
+        old.unlink()
+    lengths = []
+    for row in chosen:
+        text = render(row)
+        lengths.append(len(text))
+        (out_dir / f"{row['id']}.txt").write_text(text, encoding="utf-8")
+    manifest = {
+        "dataset": dataset,
+        "revision": pin.revision,
+        "sha256": pin.sha256,
+        "split": "smoke",
+        "seed": seed,
+        "filter_version": FILTER_VERSION,
+        "renderer_version": RENDERER_VERSION,
+        "reserved_from_eval": True,
+        "ids": [str(r["id"]) for r in chosen],
+        "groups": {"Python": SMOKE["Python"], "other": SMOKE["other"]},
+        "counts": {"rows": len(rows), **dict(sorted(reasons.items()))},
+        "primary_keyword_counts": dict(keywords.most_common()),
+        "rendered_chars": {
+            "min": min(lengths),
+            "median": statistics.median(lengths),
+            "max": max(lengths),
+        }
+        if lengths
+        else {},  # fmt: skip
+    }
+    dest = root / "eval" / "datasets" / "real" / f"{dataset}.smoke.json"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    return manifest
+
+
+def main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("dataset", choices=sorted(PINS))
+    parser.add_argument("--schema", action="store_true")
+    parser.add_argument("--split", choices=["smoke", "dev", "test"])
+    parser.add_argument("--seed", type=int, default=20261211)
+    parser.add_argument("--talent-head-approved", action="store_true")
+    args = parser.parse_args(argv)
+    if args.schema:
+        return show_schema(args.dataset)
+    if args.split == "test" and not args.talent_head_approved:
+        print("refused: the test split is rendered only for a Talent Head labelling session or "
+              "an approved run-eval run (--talent-head-approved)")  # fmt: skip
+        return 2
+    if args.split != "smoke" or args.dataset != "djinni-cv-en":
+        print("not built yet: only the djinni-cv-en smoke split exists (dev/test: Phase 1)")
+        return 2
+    m = run_smoke(args.dataset, args.seed)
+    print(
+        f"rows {m['counts']['rows']}; eligible {m['counts']['eligible']}; excluded "
+        + ", ".join(f"{k} {v}" for k, v in m["counts"].items() if k not in {"rows", "eligible"})
+    )
+    print(f"smoke ids: {', '.join(m['ids'])}")
+    print(f"rendered chars: {m['rendered_chars']}")
+    print(f"distinct primary keywords: {len(m['primary_keyword_counts'])}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
