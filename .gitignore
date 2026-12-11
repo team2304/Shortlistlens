@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+data/private/
+.venv/
+__pycache__/
+*.pyc
+.ruff_cache/
+.pytest_cache/
+eval/runs/*.raw.jsonl
+node_modules/
+.next/
+*.sqlite
+*.db

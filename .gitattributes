@@ -1,0 +1,6 @@
+# Keep LF line endings everywhere (CI runs on Linux; ruff and hooks expect stable bytes).
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.pdf binary
+*.docx binary
