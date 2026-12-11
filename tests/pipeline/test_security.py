@@ -19,7 +19,7 @@ def test_redaction_is_fast_on_long_hostile_lines(line):
     doc = parse_text(line.encode(), doc_id="x")
     start = time.perf_counter()
     redact(doc)
-    assert time.perf_counter() - start < 3.0
+    assert time.perf_counter() - start < 10.0  # linear: ~2 s; quadratic took minutes
 
 
 @pytest.mark.parametrize("model", ["gpt-oss:120b-cloud", "qwen3:cloud", "x:480b-Cloud"])

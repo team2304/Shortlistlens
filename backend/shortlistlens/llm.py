@@ -10,6 +10,7 @@ A "call" is one logical stage call; a retry is an extra attempt within it, logge
 
 import json
 import time
+import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
 from urllib.parse import urlparse
@@ -142,9 +143,15 @@ class LLM:
         rec = CallRecord(stage=stage, model=self.model, attempts=0, valid=False, seconds=0.0)
         start = time.perf_counter()
         result: T | None = None
-        for _ in range(2):
+        for attempt in range(2):
+            # The retry changes the seed: with temperature 0 an identical request would
+            # return the identical invalid output.
+            sent = {**body, "options": {**body["options"], "seed": self.seed + attempt}}
             t0 = time.perf_counter()
-            out = self.transport.chat(body)
+            try:
+                out = self.transport.chat(sent)
+            except (urllib.error.URLError, TimeoutError, OSError, ValueError):
+                out = {}  # a transport or JSON error is a failed attempt, not a crash
             rec.attempt_seconds.append(time.perf_counter() - t0)
             rec.attempts += 1
             rec.eval_count += int(out.get("eval_count") or 0)

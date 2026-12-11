@@ -114,3 +114,79 @@ def test_swaps_give_identical_redacted_text(template):
     work = "Experience\nBuilt Django REST APIs and pytest suites"
     texts = {run(template.format(work=work, **p)).text for p in PEOPLE}
     assert len(texts) == 1, texts
+
+
+# --- round 3: fairness re-review 2 and code review ----------------------------------------
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Priya Sharma priya@example.com\nPriya built APIs",
+        "Senior Python Developer\nPriya Sharma\nPriya built APIs",
+        "Maria Del Carmen Garcia Lopez\nMaria built APIs",
+    ],
+)
+def test_round3_name_layouts(text):
+    red = run(text)
+    first = text.split("\n")[-2].split()[0] if "Senior" in text else text.split()[0]
+    assert absent(first, red.text), red.text
+    assert "built APIs" in red.text
+
+
+def test_fallback_name_never_erases_tech_words():
+    red = run("Backend Engineer\nCelery Redis\nKafka Docker\n" + WORK)
+    assert "Celery Redis tuning cut latency 40%" in red.text
+
+
+@pytest.mark.parametrize(
+    ("line", "gone"),
+    [
+        ("DOB 01/02/1990", "1990"),
+        ("I am 34 years of age", "34"),
+        ("Grandmother of three", "Grandmother"),
+        ("Wheelchair user; disabled", "Wheelchair"),
+        ("Pronouns they/them", "they"),
+        ("github: priyasharma", "priyasharma"),
+    ],
+)
+def test_round3_proxies_are_removed(line, gone):
+    red = run(f"Backend Engineer\n{line}\n{WORK}")
+    assert absent(gone, red.text), red.text
+
+
+@pytest.mark.parametrize(
+    "kept",
+    [
+        "Engaged with clients to ship a billing API",
+        "Built a citizen services portal in Django",
+        "Took care of on-call rotations and deployments",
+        "Built an on leave tracker in Flask",
+        "Built time off tracking module in Django",
+        "Navy Federal Credit Union, Backend Developer",
+        "Migrated a born-digital archive to S3",
+        "Cut p99 to 10th of baseline",
+        "Built KPI dashboards in Grafana for 12 teams",
+        "Built a Python school timetable service",
+        "Skilled in asp.net core and vb.net",
+        "Backend Engineer, Acme  01.2019" + " - " + "03.2021",  # split: not a phone
+        "Backend Engineer, Acme (06/2018 - 12/2020)",
+    ],
+)
+def test_round3_work_evidence_survives(kept):
+    red = run(f"Backend Engineer\n{kept}")
+    assert kept in red.text, red.text
+
+
+@pytest.mark.parametrize(
+    "lines",
+    [
+        "Skills\nLanguages & Frameworks\nPython, Django, FastAPI\nPostgreSQL, Redis",
+        "Skills\nMobile: React Native, Kotlin",
+        "Experience\nLanguage models fine-tuning at Acme\nBuilt RAG search in Python",
+    ],
+)
+def test_skill_subheadings_and_labels_are_not_personal(lines):
+    red = run(f"Backend Engineer\n{lines}")
+    for kept in lines.split("\n")[1:]:
+        assert kept in red.text, red.text

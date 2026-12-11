@@ -41,12 +41,16 @@ _HEADINGS = {
 }  # fmt: skip
 # Headings that may sit above the name without ending the search for it.
 _PRE_NAME_HEADINGS = {"contact", "contacts", "profile", "about", "about me"}
-# A heading that starts with one of these opens a block that is removed whole.
-_BLOCK_PREFIXES = (
-    "education", "academic", "qualification", "educational", "personal details",
-    "personal information", "personal data", "personal profile", "declaration",
-    "language", "spoken language",
-)  # fmt: skip
+# Exact headings (after "&" -> "and") that open a block removed whole. Exact, not prefix:
+# "Languages & Frameworks" is a skills subheading and must stay.
+_BLOCK_HEADINGS = {
+    "education", "education and training", "education and certifications", "educational",
+    "educational qualifications", "educational background", "academic", "academics",
+    "academic background", "academic qualifications", "academic details", "qualifications",
+    "personal details", "personal information", "personal data", "personal profile",
+    "personal", "declaration", "language", "languages", "language skills",
+    "languages known", "spoken languages",
+}  # fmt: skip
 _DOC_TITLES = {"resume", "résumé", "cv", "curriculum vitae", "bio", "biodata"}
 _TITLES = r"(?:Mr|Mrs|Ms|Miss|Mx|Dr|Shri|Smt|Sri|Kumari)\.?"
 _WORD = r"[A-Za-z][A-Za-z'\-]*\.?"
@@ -54,7 +58,7 @@ _WORD = r"[A-Za-z][A-Za-z'\-]*\.?"
 # that can't be part of a name.
 _NAME_START = re.compile(
     rf"^\s*(?P<prefix>(?:cv|resume|résumé|curriculum vitae|profile) of\s+)?"
-    rf"(?P<title>{_TITLES}\s+)?(?P<name>{_WORD}(?: {_WORD}){{0,3}})"
+    rf"(?P<title>{_TITLES}\s+)?(?P<name>{_WORD}(?: {_WORD}){{0,4}})"
     r"(?P<rest>\s*$|\t.*|\s{2,}.*|\s*[|/:,(•·+@<\[].*|\s+[-–—]\s.*|\s+\+?\d.*|\s+\S+@.*)$",
     re.IGNORECASE,
 )
@@ -72,6 +76,18 @@ _NOT_A_NAME = {
     "graduate", "contact", "summary", "experience", "skills", "about", "the", "and", "of",
     "built", "worked", "with", "for", "in", "at",
 }  # fmt: skip
+# Technology words: a fallback name candidate made of these is a skills line, and they are
+# never spread across the resume as name tokens.
+_TECH = {
+    "celery", "redis", "kafka", "docker", "kubernetes", "django", "flask", "fastapi", "react",
+    "angular", "vue", "node", "spring", "postgres", "postgresql", "mysql", "mongodb", "aws",
+    "azure", "gcp", "linux", "git", "jenkins", "terraform", "ansible", "spark", "hadoop",
+    "airflow", "pandas", "numpy", "pytorch", "tensorflow", "kotlin", "swift", "rust", "scala",
+    "typescript", "graphql", "rest", "api", "apis", "grafana", "prometheus", "elastic",
+    "elasticsearch", "rabbitmq", "nginx", "selenium", "pytest", "jira", "figma", "excel",
+    "power", "bi", "tableau", "salesforce", "sap", "oracle", "sql", "nosql", "html", "css",
+    "sass", "webpack", "laravel", "symfony", "rails", "unity", "unreal", "flutter", "dart",
+}  # fmt: skip
 _FIELD = re.compile(
     r"^\s*(?:name|full name|address|permanent address|current address|present address|"
     r"location|city|hometown|home town|native place|place of birth|dob|d\.o\.b\.?|"
@@ -83,30 +99,38 @@ _FIELD = re.compile(
 )
 _GAP = re.compile(
     r"\b(?:career break|career gap|employment gap|gap in (?:my )?(?:career|employment)|"
-    r"gap year|sabbatical|hiatus|on leave|leave of absence|maternity|paternity|"
+    r"gap year|sabbatical|hiatus|leave of absence|maternity|paternity|"
+    r"(?:was|went|been|being) on leave|on leave (?:in|from|during|since|for|to)\b|"
     r"parental leave|caregiving|caregiver|care giving|medical leave|sick leave|"
     r"family reasons|personal reasons|family responsibilities|break in career|"
     r"break from work|stepped away|step away|back to work|return(?:ing)? to work|"
-    r"returnship|after a break|housewife|homemaker|stay[- ]at[- ]home|took care of|"
+    r"returnship|after a break|housewife|homemaker|stay[- ]at[- ]home|"
+    r"(?:took|taking) care of (?:my|our|a|the) (?:parents?|family|child\w*|kids|mother|"
+    r"father|son|daughter|baby|spouse|husband|wife)|"
     r"look(?:ed|ing)? after (?:my|our|a|the) |unemploy\w*|between jobs|"
     r"relocat\w* (?:to|from|due|with|because|back)|open to relocation|willing to relocate|"
     r"for relocation)\b"
-    r"|\btime off(?![-\w])"
-    r"|\b(?:gap|break)\s+(?:in|of|between|from|during|for)\b[^\n]{0,60}?\b(?:19|20)\d\d\b",
+    r"|\b(?:took |taking )time off\b|\btime off (?:in|from|during|for|to|between)\b"
+    r"|\b(?:gap|break)\s+(?:in|of|between|from|during|for)\b[^\n]{0,60}?\b(?:19|20)\d\d\b"
+    r"|^\W*on leave\b",
     re.IGNORECASE,
 )
 _PERSONAL_LINE = re.compile(
-    r"\b(?:married|divorced|widowed|engaged|spouse|single parent|kids|children|mom|mum|dad|"
-    r"pregnan\w*|born|year of birth|army|navy|air force|military|armed forces|veteran|"
-    r"ncc|cadet|national service|reservist|mobili[sz]\w*|conscript\w*|religio\w*|church|"
-    r"mosque|temple|caste|hindu|muslim|christian|sikh|buddhist|jewish|catholic|"
-    r"citizen\w*|national of)\b"
+    r"\b(?:married|divorced|widowed|engaged to|spouse|single parent|kids|children|mom|mum|"
+    r"dad|grand(?:mother|father|parent|ma|pa)\w*|pregnan\w*|year of birth|army|"
+    r"(?:in|with) the navy|navy (?:service|veteran|officer|reserve)|indian navy|air force|"
+    r"military|armed forces|veteran|ncc|cadet|national service|reservist|mobili[sz]\w*|"
+    r"conscript\w*|religio\w*|church|mosque|temple|caste|hindu|muslim|christian|sikh|"
+    r"buddhist|jewish|catholic|citizenship|national of|disabled|disabilit\w*|wheelchair|"
+    r"deaf|blind|neurodivergent|autis\w*|dyslexi\w*|adhd)\b"
+    r"|\bborn\b(?!-)|(?<![a-z] )\b[A-Z][a-z]+ citizen\b|\b(?:i am|i'm) an? \w+ citizen\b"
     r"|\bclass of (?:19|20)\d\d\b"
     r"|\bchild\b(?! (?:process|component|node|element|class|table|theme|window|entity))",
     re.IGNORECASE,
 )
 _AGE_LINE = re.compile(
-    r"\baged?\s*:?\s*\d{2}\b|\b\d{2}[- ]?(?:years?|yrs?)[- ]old\b|\b\d{2}\s*y/o\b",
+    r"\baged?\s*:?\s*\d{2}\b|\b\d{2}[- ]?(?:years?|yrs?)[- ]old\b|\b\d{2}\s*y/o\b"
+    r"|\b\d{2} years of age\b|\b(?:dob|d\.o\.b\.?|date of birth|birth ?date)\s*[:\-–]?\s*\d",
     re.IGNORECASE,
 )
 _LANGUAGES = (
@@ -124,7 +148,8 @@ _DEGREE = re.compile(
     r"\b(?:B|M)\.(?:E|A|S|Sc|Tech)\."
     r"|\b(?:B\.?\s?Sc|M\.?\s?Sc|B\.?\s?Tech|M\.?\s?Tech|MBA|Ph\.?D|Bachelor\w*|"
     r"Master'?s?\s+(?:degree|of|in)|degree in|alumn\w*|"
-    r"undergraduate|postgraduate|HSC|SSC|HSLC|SSLC|CBSE|ICSE|PUC|(?:10|12)th)\b"
+    r"undergraduate|postgraduate|HSC|SSC|HSLC|SSLC|CBSE|ICSE|PUC)\b"
+    r"|\b(?:10|12)th\b(?=\s*[(,:-]?\s*(?:(?:19|20)\d\d|grade|standard|std|class|board))"
     r"|\bB\.?E\b\.?(?=\s*[(,/]|\s+(?:in|CSE|IT|ECE|EEE|Mech|Civil|Computer))"
     r"|\b[BM]S\s+(?:in\b|Computer|CS\b|Information|Electrical|Mechanical)"
     r"|\bclass (?:x|xii|10|12)\b"
@@ -133,10 +158,10 @@ _DEGREE = re.compile(
     re.IGNORECASE,
 )
 _COLLEGE = re.compile(
-    r"[A-Z][\w.'&-]*\s+(?i:university|college|institute|polytechnic|school|academy|"
-    r"vidyalaya)\b"
+    r"[A-Z][\w.'&-]*\s+(?:(?i:university|college|institute|polytechnic|vidyalaya)|"
+    r"School|Academy)\b"
     r"|\b(?i:university|college|institute|polytechnic|school|academy) of [A-Z]"
-    r"|\b(?:IIT|IITs|NIT|NITs|IIIT|BITS|IIM|KPI)\b"
+    r"|\b(?:IIT|IITs|NIT|NITs|IIIT|BITS|IIM)\b"
 )
 _PLACES = (
     "Ukraine Ukrainian Ukrainians India Indian Poland Polish Russia Russian Belarus "
@@ -169,7 +194,8 @@ _INLINE: list[tuple[str, re.Pattern[str]]] = [
         re.compile(
             r"(?i:https?://|www\.)\S{1,300}"
             r"|(?<![\w.-])(?:[a-z0-9-]{1,63}\.){1,8}[a-z]{2,24}/\S{0,300}"
-            r"|(?<![\w.-])(?:[a-z0-9-]{1,63}\.){1,8}(?:com|org|net|in|edu|co\.in)\b"
+            r"|(?<![\w.-])(?:[a-z0-9-]{1,63}\.){1,8}(?:com|org|in|edu|co\.in)\b"
+            r"|\b(?i:github|gitlab|linkedin|twitter|telegram|skype|x)\s*:\s*\S{1,100}"
         ),
     ),
     ("handle", re.compile(r"(?<![\w.])@[A-Za-z0-9_]{2,}")),
@@ -190,14 +216,16 @@ _INLINE: list[tuple[str, re.Pattern[str]]] = [
     (
         "gender",
         re.compile(
-            r"(?<!\w)(?:Mr|Mrs|Ms|Mx)\.|\b(?:he|she|him|her|his|hers|himself|herself|"
+            r"(?<!\w)(?:Mr|Mrs|Ms|Mx)\.|\b(?:she|he|they|xe|ze)/\w+\b"
+            r"|\b(?:he|she|him|her|his|hers|himself|herself|"
             r"miss|male|female|man|woman|men|women|boy|boys|girl|girls|gentleman|lady|ladies|"
             r"husband|wife|mother|father|son|daughter|brother|sister|transgender|non-binary)\b",
             re.IGNORECASE,
         ),
     ),
 ]
-_YEAR_RANGE = re.compile(r"^\(?(?:19|20)\d\d\)?\s*[-–to]+\s*\(?(?:19|20)\d\d\)?$")
+_DATE = r"\(?(?:\d{1,2}[./])?(?:19|20)\d\d\)?"
+_YEAR_RANGE = re.compile(rf"^{_DATE}(?:\s*(?:[-–]|to)\s*{_DATE})?$")
 _LINE_RULES = [
     ("gap", _GAP),
     ("age", _AGE_LINE),
@@ -209,14 +237,13 @@ _LINE_RULES = [
 
 
 def _heading(line: str) -> str | None:
-    key = re.sub(r"\s+", " ", line.strip().rstrip(":").strip().lower())
-    if key in _HEADINGS or (len(key) <= 40 and ":" not in key and _block(key)):
-        return key
-    return None
+    key = re.sub(r"\s+", " ", line.strip().rstrip(":").strip().lower()).replace("&", "and")
+    key = re.sub(r"\s+", " ", key)
+    return key if key in _HEADINGS or key in _BLOCK_HEADINGS else None
 
 
 def _block(key: str) -> str | None:
-    return "section" if key.startswith(_BLOCK_PREFIXES) else None
+    return "section" if key in _BLOCK_HEADINGS else None
 
 
 def _find_name(line: str, first_content: bool) -> str | None:
@@ -225,8 +252,11 @@ def _find_name(line: str, first_content: bool) -> str | None:
     if not m:
         return None
     words = []
-    for w in m.group("name").split(" "):
-        if w.lower().strip(".") in _NOT_A_NAME:
+    raw = m.group("name").split(" ")
+    if m.group("rest").startswith("@") and len(raw) > 1:
+        raw = raw[:-1]  # "Priya Sharma priya@example.com": the last word is the email's
+    for w in raw:
+        if w.lower().strip(".") in _NOT_A_NAME or w.lower() in _TECH:
             break
         words.append(w)
     full = [w for w in words if len(w.strip(".")) >= 2]
@@ -236,7 +266,12 @@ def _find_name(line: str, first_content: bool) -> str | None:
     if "lower" in styles and (len(styles) > 1 or not first_content):
         return None  # an all-lowercase name is trusted only on the first content line
     cue = first_content or m.group("title") or m.group("prefix") or _NAME_CUE.search(line)
-    return " ".join(words) if cue else None
+    # Fallback near the top: a line that is only 2-5 Title-case or UPPER words, none of them
+    # job or technology words, is taken for a name (when unsure, redact).
+    standalone = (
+        not m.group("rest").strip() and len(words) == len(raw) >= 2 and "lower" not in styles
+    )
+    return " ".join(words) if cue or standalone else None
 
 
 def redact(doc: ParsedDocument) -> tuple[RedactedDocument, IdentityRecord]:
@@ -285,6 +320,9 @@ def redact(doc: ParsedDocument) -> tuple[RedactedDocument, IdentityRecord]:
                 out.append(remove("name", line))
                 continue
         field = _FIELD.match(line)
+        if field and re.match(r"\s*(?:phone|mobile|email|e-mail)", line, re.IGNORECASE):
+            if not re.search(r"\d{3}|@", line[field.end() :]):
+                field = None  # "Mobile: React Native" is a skills line
         if field:
             if field.group(0).strip().lower().startswith(("name", "full name")):
                 take_name(line[field.end() :])

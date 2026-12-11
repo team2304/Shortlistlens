@@ -2,7 +2,7 @@
 
 import re
 
-from shortlistlens.evidence import classify_quote, find_span, instruction_spans, overlaps
+from shortlistlens.evidence import classify_quote, find_spans, instruction_spans, overlaps
 from shortlistlens.schemas import QuoteTally
 
 
@@ -29,10 +29,11 @@ class QuoteChecker:
         self.tally.returned += 1
         kind = classify_quote(quote, self.source)
         setattr(self.tally, kind, getattr(self.tally, kind) + 1)
-        span = find_span(quote, self.source)
-        if span is None:
+        spans = find_spans(quote, self.source)
+        if not spans:
             return None
-        if overlaps(span, self.blocked):
+        clean = [s for s in spans if not overlaps(s, self.blocked)]
+        if not clean:
             self.tally.instruction_overlap += 1
             return None
-        return span
+        return clean[0]  # the first occurrence that is not on an instruction-like line

@@ -10,6 +10,7 @@ only. Run records go to eval/runs/*.raw.jsonl (gitignored).
 """
 
 import argparse
+import hashlib
 import json
 import re
 import statistics
@@ -20,6 +21,7 @@ from pathlib import Path
 
 from shortlistlens.llm import DEFAULT_MODEL, LLM, OllamaTransport
 from shortlistlens.pipeline.match import NOT_VERIFIED
+from shortlistlens.pipeline.parse import ParseError
 from shortlistlens.schemas import QuoteTally, Requisition
 from shortlistlens.screen import ScreenResult, screen_one
 
@@ -52,6 +54,17 @@ def shown_path(path: Path) -> str:
 def is_synthetic(path: Path) -> bool:
     """Text is shown only for files under data/synthetic/; everything else is aggregate-only."""
     return path.resolve().is_relative_to((ROOT / "data" / "synthetic").resolve())
+
+
+def shown_id(path: Path, index: int, sha256: str) -> str:
+    """The id printed and recorded: the file name only for synthetic files and dataset
+    samples (named by dataset id); otherwise a number and hash, since a private file name
+    is often the candidate's name."""
+    resolved = path.resolve()
+    sample = "/data/external/" in resolved.as_posix() and "/sample/" in resolved.as_posix()
+    if is_synthetic(path) or sample:
+        return path.stem
+    return f"doc-{index:02d}-{sha256[:8]}"
 
 
 def safe_label(label: str) -> str:
@@ -100,6 +113,9 @@ def print_result(r: ScreenResult, aggregate_only: bool) -> None:
     if r.fit.unverified:
         print(f"  no verifiable quote, needs recruiter review: {', '.join(r.fit.unverified)}")
     print(f"  redactions: {r.redaction_counts or 'none'}")
+    if "name_not_found" in r.redaction_counts:
+        print("  no name found by the redaction rules; check the redacted text before relying "
+              "on this result")  # fmt: skip
     if r.format_chars_removed:
         print(f"  {r.format_chars_removed} hidden formatting character(s) removed")
     if r.instruction_lines:
@@ -237,10 +253,19 @@ def make_llm(model: str, unload: str | None) -> tuple[LLM, RecordingTransport, f
     return LLM(model=model, transport=transport), transport, cold, version
 
 
-def run_files(paths, req, llm, aggregate_only, today):
+def run_files(paths, req, llm, aggregate_only, today, refused=None):
+    """Screen each file; a file that is refused or fails is reported and skipped."""
     results = []
-    for path in paths:
-        result = screen_one(path.read_bytes(), path.stem, req, llm, today)
+    for index, path in enumerate(paths, 1):
+        raw = path.read_bytes()
+        doc_id = shown_id(path, index, hashlib.sha256(raw).hexdigest())
+        try:
+            result = screen_one(raw, doc_id, req, llm, today)
+        except ParseError as err:
+            print(f"\n=== {doc_id} ===\n  refused: {err}")
+            if refused is not None:
+                refused.append({"type": "refused", "doc_id": doc_id, "reason": str(err)})
+            continue
         print_result(result, aggregate_only)
         results.append(result)
     return results
@@ -255,13 +280,15 @@ def cmd_screen(args) -> int:
     print(HEADER)
     print(f"requisition {req.id}; model {args.model}; Ollama {version}; "
           f"aggregate-only {aggregate_only}")  # fmt: skip
-    results = run_files(paths, req, llm, aggregate_only, today)
+    refused: list[dict] = []
+    results = run_files(paths, req, llm, aggregate_only, today, refused)
     agg = print_summary(results, cold)
+    agg["refused"] = len(refused)
     header = {"type": "run", "label": args.label, "requisition": req.id, "today": str(today),
               "settings": llm.settings(), "ollama_version": version,
               "aggregate_only": aggregate_only, "aggregates": agg}  # fmt: skip
-    out = write_record(args.label, header, [record_line(r, aggregate_only) for r in results],
-                       Path(args.record_dir))  # fmt: skip
+    lines = [record_line(r, aggregate_only) for r in results] + refused
+    out = write_record(args.label, header, lines, Path(args.record_dir))
     print(f"\nrun record: {shown_path(out)}")
     return 0
 

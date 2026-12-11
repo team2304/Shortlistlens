@@ -44,14 +44,21 @@ def quote_in_source(quote: str, source: str) -> bool:
     return needle in normalise_whitespace(source)
 
 
-def find_span(quote: str, source: str) -> tuple[int, int] | None:
-    """Character span of `quote` in `source` (whitespace-tolerant), or None."""
+def find_spans(quote: str, source: str) -> list[tuple[int, int]]:
+    """Every character span of `quote` in `source` (whitespace-tolerant)."""
     if not quote_in_source(quote, source):
-        return None
+        return []
     tokens = normalise_whitespace(quote).split(" ")
     pattern = r"\s+".join(re.escape(t) for t in tokens)
-    m = re.search(pattern, unicodedata.normalize("NFC", source))
-    return (m.start(), m.end()) if m else None
+    return [
+        (m.start(), m.end()) for m in re.finditer(pattern, unicodedata.normalize("NFC", source))
+    ]
+
+
+def find_span(quote: str, source: str) -> tuple[int, int] | None:
+    """The first character span of `quote` in `source`, or None."""
+    spans = find_spans(quote, source)
+    return spans[0] if spans else None
 
 
 def classify_quote(quote: str, source: str) -> QuoteClass:
