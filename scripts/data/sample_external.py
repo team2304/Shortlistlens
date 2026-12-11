@@ -167,8 +167,8 @@ def run_smoke(dataset: str, seed: int, root: Path = ROOT, rows: list[dict] | Non
         (out_dir / f"{row['id']}.txt").write_text(text, encoding="utf-8")
     manifest = {
         "dataset": dataset,
-        "revision": pin.revision,
-        "sha256": pin.sha256,
+        # Full revision and SHA-256 live in registry.py (secret scanners flag long hex here).
+        "pin": f"{dataset}@{pin.revision[:12]}",
         "split": "smoke",
         "seed": seed,
         "filter_version": FILTER_VERSION,

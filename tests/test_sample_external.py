@@ -73,6 +73,16 @@ def test_run_smoke_writes_texts_locally_and_only_ids_to_the_manifest(tmp_path):
     manifest = (tmp_path / "eval/datasets/real/djinni-cv-en.smoke.json").read_text()
     assert "Django" not in manifest and "Python Developer" not in manifest
     assert json.loads(manifest)["reserved_from_eval"] is True
+    assert (
+        json.loads(manifest)["pin"] == "djinni-cv-en@" + sampler.PINS["djinni-cv-en"].revision[:12]
+    )
+
+
+def test_committed_smoke_manifest_matches_the_pin():
+    path = ROOT / "eval/datasets/real/djinni-cv-en.smoke.json"
+    m = json.loads(path.read_text(encoding="utf-8"))
+    assert m["pin"] == "djinni-cv-en@" + sampler.PINS["djinni-cv-en"].revision[:12]
+    assert len(m["ids"]) == 5 and len(set(m["ids"])) == 5 and m["reserved_from_eval"]
 
 
 def test_test_split_is_refused_without_talent_head_approval(capsys):
