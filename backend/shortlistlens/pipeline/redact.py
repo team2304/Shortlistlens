@@ -46,13 +46,14 @@ _PRE_NAME_HEADINGS = {"contact", "contacts", "profile", "about", "about me"}
 # "Languages & Frameworks", "Personal Projects" and "Language models ..." stay readable.
 _BLOCK_CORE = {
     "education", "educational", "academic", "academics", "qualification", "qualifications",
-    "personal", "declaration", "language", "languages", "linguistic",
+    "personal", "declaration", "language", "languages", "linguistic", "schooling",
 }  # fmt: skip
 _BLOCK_QUALIFIERS = {
     "spoken", "known", "proficiency", "proficiencies", "skills", "details", "detail", "info",
     "information", "data", "profile", "background", "history", "record", "records",
     "credentials", "and", "training", "certifications", "certificates", "certification",
-    "achievements", "particulars", "level", "levels",
+    "achievements", "particulars", "level", "levels", "courses", "course", "coursework",
+    "school", "schooling",
 }  # fmt: skip
 _DOC_TITLES = {"resume", "résumé", "cv", "curriculum vitae", "bio", "biodata"}
 _TITLES = r"(?:Mr|Mrs|Ms|Miss|Mx|Dr|Shri|Smt|Sri|Kumari)\.?"
@@ -240,8 +241,9 @@ _LINE_RULES = [
 
 
 def _heading(line: str) -> str | None:
-    key = re.sub(r"\s+", " ", line.strip().rstrip(":").strip().lower()).replace("&", "and")
-    key = re.sub(r"\s+", " ", key)
+    key = re.sub(r"\([^)]{0,60}\)", " ", line.strip().rstrip(":").strip().lower())
+    key = re.sub(r"\s*[&/,|+]\s*", " and ", key)  # "Education / Certifications"
+    key = re.sub(r"\s+", " ", key).strip()
     return key if key in _HEADINGS or _is_block(key) else None
 
 

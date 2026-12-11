@@ -224,3 +224,29 @@ def test_work_headings_starting_like_personal_ones_stay(heading):
 def test_birthday_label_is_a_personal_field():
     red = run("Backend Engineer\nBirthday: 1 Jan\n" + WORK)
     assert "1 Jan" not in red.text, red.text
+
+
+@pytest.mark.parametrize(
+    "heading",
+    [
+        "Education / Certifications",
+        "Education, Training",
+        "Education | Languages",
+        "Education + Courses",
+        "Education (Bachelors)",
+        "Education and Courses",
+        "Schooling",
+        "Academic Coursework",
+    ],
+)
+def test_heading_variants_with_other_punctuation_open_a_redacted_block(heading):
+    red = run(f"Backend Engineer\n{heading}\nHindi\n2008 - 2012\nSkills\nPython")
+    assert absent("Hindi", red.text), red.text
+    assert "2008 - 2012" not in red.text, red.text
+    assert "Python" in red.text
+
+
+@pytest.mark.parametrize("heading", ["School Projects", "Skills / Tools", "Languages, Frameworks"])
+def test_work_headings_with_punctuation_stay(heading):
+    red = run(f"Backend Engineer\nSkills\n{heading}\nPython, Django, FastAPI")
+    assert "Python, Django, FastAPI" in red.text, red.text
