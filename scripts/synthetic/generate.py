@@ -256,7 +256,7 @@ def write(seed: int, root: Path = ROOT) -> dict:
         for old in (base / split).glob("s-*.txt"):
             old.unlink()
     for rid, r in resumes.items():
-        (base / r["split"] / f"{rid}.txt").write_text(r["text"], encoding="utf-8")
+        (base / r["split"] / f"{rid}.txt").write_text(r["text"], encoding="utf-8", newline="\n")
     manifest = {
         "_about": "Track S planted truth. The labeller never reads this file (LABELLING.md).",
         "seed": seed,

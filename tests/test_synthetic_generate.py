@@ -138,3 +138,9 @@ def test_committed_track_s_matches_the_generator(out):
         assert (base / r["split"] / f"{rid}.txt").read_text(encoding="utf-8") == r["text"], rid
     planted = json.loads((base / "planted.json").read_text(encoding="utf-8"))
     assert planted["seed"] == SEED and len(planted["resumes"]) == 30
+
+
+def test_texts_are_written_with_lf_endings_so_spans_match_bytes(tmp_path):
+    gen.write(SEED, root=tmp_path)
+    for path in (tmp_path / "eval/datasets").rglob("*.txt"):
+        assert b"\r\n" not in path.read_bytes(), path.name

@@ -233,7 +233,9 @@ def run_eval(split: str, seed: int, root: Path = ROOT, rows: list[dict] | None =
         text = render(by_id[item["id"]])
         lengths.append(len(text))
         (out / item["family"]).mkdir(parents=True, exist_ok=True)
-        (out / item["family"] / f"{_safe_id(item['id'])}.txt").write_text(text, encoding="utf-8")
+        (out / item["family"] / f"{_safe_id(item['id'])}.txt").write_text(
+            text, encoding="utf-8", newline="\n"
+        )
     manifest = {
         "dataset": dataset,
         "pin": f"{dataset}@{pin.revision[:12]}",
@@ -342,7 +344,9 @@ def run_ads(seed: int, root: Path = ROOT, rows: list[dict] | None = None) -> dic
             text = render_ad(row)
             lengths.append(len(text))
             bands[row.get("Exp Years") or "(none)"] += 1
-            (fam_dir / f"{_safe_id(str(row['id']))}.txt").write_text(text, encoding="utf-8")
+            (fam_dir / f"{_safe_id(str(row['id']))}.txt").write_text(
+                text, encoding="utf-8", newline="\n"
+            )
     manifest = {
         "dataset": dataset,
         "pin": f"{dataset}@{pin.revision[:12]}",
@@ -409,7 +413,7 @@ def run_smoke(dataset: str, seed: int, root: Path = ROOT, rows: list[dict] | Non
             raise ValueError(f"unsafe id for a file name: {len(str(row['id']))} chars")
         text = render(row)
         lengths.append(len(text))
-        (out_dir / f"{row['id']}.txt").write_text(text, encoding="utf-8")
+        (out_dir / f"{row['id']}.txt").write_text(text, encoding="utf-8", newline="\n")
     manifest = {
         "dataset": dataset,
         # Full revision and SHA-256 live in registry.py (secret scanners flag long hex here).

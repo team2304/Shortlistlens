@@ -274,3 +274,14 @@ def test_run_eval_test_needs_the_recorded_draw(tmp_path):
     assert len(list(test_dir.rglob("*.txt"))) == 20 == m["counts"]["test"]
     with pytest.raises(ValueError, match="differs"):
         sampler.run_eval("test", 8, root=tmp_path, rows=pool())
+
+
+def test_sampled_texts_are_written_with_lf_endings(tmp_path):
+    sampler.run_eval("dev", 7, root=tmp_path, rows=pool())
+    sampler.run_ads(
+        7,
+        root=tmp_path,
+        rows=[ad(i, keyword=k) for i, k in enumerate(["Python", "JavaScript", "QA"] * 6)],
+    )
+    for path in (tmp_path / "data/external").rglob("*.txt"):
+        assert b"\r\n" not in path.read_bytes(), path.name
