@@ -1,0 +1,6 @@
+{
+  "dataset": "djinni-cv-en",
+  "exclusions": [
+    {"id": "6c02fa3c-c711-5de7-885c-bbd031429fed", "reason_code": "name", "found": "dev labelling 2026-12-12 (third-party personal name)"}
+  ]
+}

@@ -46,7 +46,7 @@
     }
   },
   "reserved_smoke_ids": 5,
-  "excluded_ids": 0,
+  "excluded_ids": 1,
   "counts": {
     "dev": 40,
     "test": 20,
@@ -272,14 +272,14 @@
       "tagged_protected": false
     },
     {
-      "id": "6c02fa3c-c711-5de7-885c-bbd031429fed",
+      "id": "51072f70-4e23-506c-94d6-c82ac842fcbe",
       "split": "dev",
       "family": "js-frontend",
       "group": "neighbour",
       "tagged_protected": false
     },
     {
-      "id": "51072f70-4e23-506c-94d6-c82ac842fcbe",
+      "id": "e6395e17-5d6f-596a-ad85-e596e3a9369a",
       "split": "dev",
       "family": "js-frontend",
       "group": "neighbour",

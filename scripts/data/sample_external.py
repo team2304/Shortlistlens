@@ -259,7 +259,7 @@ def run_eval(split: str, seed: int, root: Path = ROOT, rows: list[dict] | None =
             else {}
         )
         real.mkdir(parents=True, exist_ok=True)
-        dest.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+        dest.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
     return manifest
 
 
@@ -369,7 +369,7 @@ def run_ads(seed: int, root: Path = ROOT, rows: list[dict] | None = None) -> dic
     }
     dest = root / "eval" / "datasets" / "real" / f"{dataset}.ads.json"
     dest.parent.mkdir(parents=True, exist_ok=True)
-    dest.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    dest.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
     return manifest
 
 
@@ -437,7 +437,7 @@ def run_smoke(dataset: str, seed: int, root: Path = ROOT, rows: list[dict] | Non
     }
     dest = root / "eval" / "datasets" / "real" / f"{dataset}.smoke.json"
     dest.parent.mkdir(parents=True, exist_ok=True)
-    dest.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    dest.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
     return manifest
 
 
