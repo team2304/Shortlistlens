@@ -4,7 +4,8 @@ The labeller returns verdicts with verbatim quotes. This script finds each quote
 text by exact match and writes span-only label files; quote text is never written to the repo.
 A quote with no match is listed by id (never by text) so it can go back to the labeller, and
 nothing is written while any problem remains. A quote found more than once takes its first
-occurrence and is counted (Djinni profiles often repeat Highlights inside the CV).
+occurrence and is counted (Djinni profiles often repeat Highlights inside the CV). A leak
+quote gets one leak entry per occurrence, so the leak rate checks every copy.
 
 Usage:
   uv run python -I scripts/eval/quotes_to_spans.py --split dev --track real \
@@ -47,6 +48,19 @@ def locate(quote: str, text: str) -> tuple[list[int] | None, str | None]:
     return [first, first + len(quote)], REPEATED if repeated else None
 
 
+def locate_all(quote: str, text: str) -> tuple[list[list[int]], str | None]:
+    """Spans of every non-overlapping exact occurrence: a leak is checked in each copy."""
+    first, why = locate(quote, text)
+    if first is None:
+        return [], why
+    quote = parse_text(quote.encode("utf-8"), doc_id="quote").text
+    spans, at = [], first[0]
+    while at >= 0:
+        spans.append([at, at + len(quote)])
+        at = text.find(quote, at + len(quote))
+    return spans, None
+
+
 def convert(raw: dict, text: str | None) -> tuple[dict, list[str], int]:
     """One labeller item to a label line, problems (ids and reasons only), repeated quotes."""
     iid = raw.get("item_id", "?")
@@ -71,12 +85,10 @@ def convert(raw: dict, text: str | None) -> tuple[dict, list[str], int]:
             out["unsure"] = True
         verdicts.append(out)
     for leak in raw.get("leaks", []):
-        span, why = locate(leak.get("quote") or "", text)
-        if why == REPEATED:
-            repeats += 1
-        elif why:
+        spans, why = locate_all(leak.get("quote") or "", text)
+        if why:
             problems.append(f"{iid} leak {leak.get('code')}: {why}")
-        leaks.append({"code": leak.get("code"), "span": span})
+        leaks += [{"code": leak.get("code"), "span": span} for span in spans]
     line = {"item_id": iid, "requisition_id": raw.get("requisition_id"), "status": "labelled",
             "leaks": leaks, "verdicts": verdicts}  # fmt: skip
     return line, problems, repeats

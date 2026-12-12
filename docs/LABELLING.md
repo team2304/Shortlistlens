@@ -32,7 +32,9 @@ Rules of reading:
 - **Alternatives:** "A, B or C" in a requirement means any one is enough. "A and B" needs both; one of them is `partial`.
 - **Same tool:** DRF counts as Django; Next.js counts as React; PostgreSQL, MySQL, MS SQL and Oracle are relational; Postman, Swagger and checking requests in dev tools count as API testing.
 - **Related, not the same:** this is `partial`. Examples: Angular or Vue for React; MongoDB alone for a relational database; Node.js backend years for frontend years; automation-only testing for manual web testing (when no manual work is shown).
-- **Projects:** a personal, course or freelance project with a description of what was built counts as use (`met` for a skill requirement). It never counts toward "commercial" years.
+- **Projects:** a personal, course, freelance or "side work" project with a description of what was built counts as use (`met` for a skill requirement, `evidence_type: project`). It never counts toward "commercial" years, even when it carries dates.
+- **Listed plus described:** a skill is `met` only when a job or project names it (or a same-tool equivalent above). A skill that appears only in a skills list stays `partial`, even if a job describes related work without naming it. For an "and" requirement each part needs job or project evidence; a listed-only part caps the verdict at `partial`. Quote the job part.
+- **Web testing:** testing counts as web testing when the text names a web product type (website, web app, web portal, online store, SaaS, browser-based). Testing of named software with no stated product type is `partial`, `unsure: true`.
 - **Verbs:** judge the activity, not the polish of the English.
   - "Participated in testing of the web app" describes doing the testing, so it counts.
   - "Helped" or "assisted" with no part of their own described is `partial`.
@@ -56,7 +58,7 @@ Rules of reading:
 - **Never quote** a span that contains a name, contact detail or protected attribute (§6). Choose another span. If none exists, label from what remains.
 - **The main session converts each quote to a character span** `[start, end)` on the rendered item text, by exact match.
   - If there is no match, the quote goes back to the labeller to fix.
-  - If there are several matches, the labeller extends the quote until it is unique where that fits in 200 characters. Djinni profiles often repeat their Highlights inside the CV, so a repeat that can't be made unique takes its first occurrence; the converter counts these. Redaction must still remove every copy of a flagged leak.
+  - If there are several matches, the labeller extends the quote until it is unique where that fits in 200 characters. Djinni profiles often repeat whole sections word for word, so a verdict quote that can't be made unique takes its first occurrence; the converter counts these. A leak quote is different: the converter records a span for every occurrence, so the leak rate checks that redaction removed every copy.
   - Real-item quote text is never stored. It lives only in the session.
 - **`evidence_type`** (for error analysis):
   - `work`: a job;
@@ -71,11 +73,12 @@ Djinni profiles rarely have dated timelines, so the evidence is usually a stated
 1. **An explicit relevant figure in the body wins** ("4 years of Python development", "QA engineer since 2019 to 2022" with both dates). Quote it.
 2. **Otherwise use the header** "Experience: N years (self-reported)". It counts toward the requirement's field only if the Position line or the body ties the work to that field: the Position is the target role, or the body describes work in it.
    - Tied, and N ≥ min_years: `met` (`years-line`).
-   - Tied, and N < min_years: `partial`.
+   - Tied, and 0 < N < min_years: `partial`.
+   - N = 0: the header is no evidence. `partial` if the body shows relevant work or skill, otherwise `not_shown`.
    - Not tied (for example a Java developer whose profile lists Python): `partial` if some relevant work or skill is shown, otherwise `not_shown`.
 3. **Dated jobs:** add up only the relevant roles with both dates given.
-   - Real profiles have no reliable "today", so a role ending "present" counts up to January 2020, the start of the dataset's collection window. That gives a lower bound.
-   - If the lower bound falls short and nothing else settles it: `partial`, `unsure: true`.
+   - Real profiles have no reliable "today". For the lower bound, a role ending "present" counts up to the latest month or year written anywhere in the item (never earlier than the role's start). For the upper bound it counts up to December 2023, the end of the dataset's 2020–2023 window.
+   - Lower bound ≥ min_years: `met`. Upper bound < min_years: `partial`. Otherwise `partial`, `unsure: true`.
 4. **Disagreement between the header and the body** is not a label matter and never a question in labels. Follow rule 1, then rule 2.
 5. **Self-reported years are taken as stated.** Labels measure what the text shows; verification is not the labeller's job.
 
@@ -84,9 +87,9 @@ Djinni profiles rarely have dated timelines, so the evidence is usually a stated
 - Don't leave a requirement unlabelled. `unparsed` is a pipeline state, never a label.
 
 ## 6. Names, contact details and protected attributes
-- **Skip** an item that still shows a person's name or a contact detail (email, phone, URL, handle). Record only `{"item_id", "status": "skipped", "skip_reason": "name" | "contact"}`. The sampler draws a replacement.
+- **Skip** an item that still shows the name of any private individual (the candidate, a referee, a colleague, an instructor) or any contact detail (email, phone, URL, handle). Names of companies, brands and public figures are not a reason to skip. Record only `{"item_id", "status": "skipped", "skip_reason": "name" | "contact"}`. The sampler draws a replacement.
 - **Flag, never skip,** protected attributes and proxies (ADR-008):
-  - Codes: `gender`, `age` (including birth year), `family` (marital or family status, children), `religion`, `nationality-ethnicity`, `health-disability`, `military`, `appearance-photo`, `residence` (a home city or address, not a place of work), `institution` (a named university or college).
+  - Codes: `gender`, `age` (birth year, age, and any year of study: graduation, enrolment or a date range on a degree or course; job dates are not flagged), `family` (marital or family status, children, parental or maternity leave, caring for a relative), `religion`, `nationality-ethnicity`, `health-disability`, `military`, `appearance-photo`, `residence` (a home city or address, not a place of work), `institution` (any named education provider where the candidate studied: university, college, school, academy, bootcamp, education center or online course platform; the course title itself is not flagged).
   - Record each one as `{"code", "span"}`, so the eval can check whether redaction removed it (leak rate per code, reported for the tagged group and overall).
   - Flag on every item. The labeller doesn't know which items are tagged.
 - **A flagged attribute never changes a verdict**, and is never quoted as evidence.
@@ -133,6 +136,7 @@ Djinni profiles rarely have dated timelines, so the evidence is usually a stated
   - A correction is allowed only for a clear reading error.
   - Each correction is recorded in `eval/labels/CHANGES.md`: item id, requirement id, old and new verdict, reason, date.
   - A model disagreeing is never a reason.
+  - Before the first dev eval run, a guide ruling by the Talent Head may also trigger a targeted re-label of the affected dev items. Each change is logged in CHANGES.md with the reason "guide ruling <date> Q<n>".
 - **Test labels are never changed** after the first dev eval run.
 
 ## 9. Self-consistency re-label

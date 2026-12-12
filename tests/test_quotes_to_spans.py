@@ -108,3 +108,18 @@ def test_crlf_in_the_file_and_the_quote_maps_onto_the_parsed_text(tmp_path):
     line = json.loads((tmp_path / "eval/labels/dev/real.jsonl").read_text().splitlines()[-1])
     parsed = q2s.lc.item_text(tmp_path, True, "dev", item)
     assert parsed[slice(*line["verdicts"][1]["span"])] == "Tested\nweb apps"
+
+
+def test_a_repeated_leak_gets_a_span_for_every_copy(tmp_path):
+    # Talent Head ruling Q10: the leak rate must catch a redactor that removes only one copy.
+    src = setup(tmp_path, [])
+    path = tmp_path / "data/external/djinni-cv-en/sample/dev/qa/abc-1.txt"
+    path.write_text(TEXT + "Highlights\nTested web apps in Kyiv.\n", encoding="utf-8", newline="\n")
+    src.write_text(json.dumps(raw()) + "\n", encoding="utf-8")
+    assert q2s.main(["--split", "dev", "--track", "real", "--session", "s",
+                     "--root", str(tmp_path), str(src)]) == 0  # fmt: skip
+    line = json.loads((tmp_path / "eval/labels/dev/real.jsonl").read_text().splitlines()[-1])
+    text = q2s.lc.item_text(tmp_path, True, "dev", raw())
+    assert [x["code"] for x in line["leaks"]] == ["residence", "residence"]
+    assert [text[slice(*x["span"])] for x in line["leaks"]] == ["Kyiv", "Kyiv"]
+    assert line["leaks"][0]["span"] != line["leaks"][1]["span"]
