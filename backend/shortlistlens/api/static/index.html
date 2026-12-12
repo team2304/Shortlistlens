@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShortlistLens</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">ShortlistLens <span class="sub">local screening copilot</span></div>
+    <div class="banner" id="banner">Screening aid only. A recruiter makes every decision.</div>
+  </header>
+
+  <main class="layout">
+    <aside class="side">
+      <section class="card">
+        <h2>Requisition</h2>
+        <select id="req-select" aria-label="Requisition"></select>
+        <div class="req-summary" id="req-summary"></div>
+        <button id="load-demo-req" class="secondary">Load demo requisition</button>
+        <details>
+          <summary>Add or edit a requisition (JSON)</summary>
+          <textarea id="req-json" rows="10" spellcheck="false"
+            placeholder='{"id": "...", "title": "...", "level": "...", "must_haves": [...]}'></textarea>
+          <button id="save-req">Save requisition</button>
+        </details>
+      </section>
+
+      <section class="card">
+        <h2>Resumes</h2>
+        <label class="upload">
+          <input type="file" id="upload" multiple accept=".txt,.md,.docx,.pdf">
+          <span>Upload .txt, .docx or .pdf</span>
+        </label>
+        <button id="demo-resumes" class="secondary">Add synthetic demo resumes</button>
+        <p class="hint">Files are parsed and redacted on this machine. Names, contact details,
+          age, gender markers, addresses and college names are removed before the local model
+          reads anything. Raw files are not stored.</p>
+        <div id="upload-msg" class="msg"></div>
+      </section>
+
+      <section class="card">
+        <h2>Records</h2>
+        <a id="export" class="button secondary" href="#">Export shortlist (CSV)</a>
+        <button id="show-audit" class="secondary">Show audit log</button>
+      </section>
+    </aside>
+
+    <section class="content">
+      <div class="card">
+        <div class="row-between">
+          <h2>Shortlist</h2>
+          <span id="queue" class="muted"></span>
+        </div>
+        <table class="list" id="list">
+          <thead><tr>
+            <th>#</th><th>Candidate</th><th>Status</th><th>AI score</th>
+            <th>Adjusted</th><th>Your decision</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="hint">AI score = weighted share of requirements with quoted evidence (Met 1,
+          Partial 0.5). It is computed by code, not by the model. "Adjusted" applies your
+          overrides.</p>
+      </div>
+
+      <div class="card hidden" id="detail">
+        <div class="row-between">
+          <h2 id="detail-title"></h2>
+          <div class="actions">
+            <label>Decision
+              <select id="decision">
+                <option value="unreviewed">Unreviewed</option>
+                <option value="shortlisted">Shortlisted</option>
+                <option value="on_hold">On hold</option>
+                <option value="not_progressing">Not progressing</option>
+              </select>
+            </label>
+            <button id="dismiss" class="secondary"></button>
+            <button id="retry" class="secondary hidden">Retry screening</button>
+          </div>
+        </div>
+        <div id="detail-status" class="msg"></div>
+        <table class="verdicts" id="verdicts">
+          <thead><tr>
+            <th>Requirement</th><th>AI verdict</th><th>Evidence (verbatim quote)</th>
+            <th>Your override</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+        <div class="two">
+          <div>
+            <h3>Resume as the model saw it (redacted)</h3>
+            <pre id="resume-text" class="resume"></pre>
+          </div>
+          <div>
+            <h3>Extracted profile</h3>
+            <div id="profile"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card hidden" id="audit">
+        <h2>Audit log</h2>
+        <table class="list" id="audit-table">
+          <thead><tr><th>When (UTC)</th><th>Who</th><th>Candidate</th><th>Action</th>
+            <th>Detail</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
