@@ -25,7 +25,7 @@ flowchart LR
 
 | Stage | Input | Output | Model | Failure behaviour |
 |---|---|---|---|---|
-| parse | uploaded file bytes | `ParsedDocument` (text, file hash; page/line map with PDF/DOCX in Phase 1) | none | Skeleton: UTF-8 text only, 200 KB cap. Unsupported, oversized, encrypted or macro-laden files are refused with a reason; never executed |
+| parse | uploaded file bytes | `ParsedDocument` (text, file hash; page/line map with PDF/DOCX in Phase 1) | none | UTF-8 text (200 KB cap), DOCX (zip of XML; macros, DOCTYPE/entities and inflate bombs refused) and text-layer PDF via pypdf (encrypted, image-only, >20 pages refused); 5 MB upload cap; never executed (ADR-010) |
 | redact | `ParsedDocument` | `RedactedDocument` (every removal is one `[REDACTED]` token, so the token doesn't reveal the category; per-category counts kept) + `IdentityRecord` (kept apart) | rules (skeleton); spaCy NER (Phase 2) | If redaction is unsure, it redacts. Tests check the actual Ollama payloads, not only `redact()` output |
 | extract | `RedactedDocument` | `Profile` (experience timeline with dates, skills with where used, projects, certificates, education), every field with a verbatim quote | qwen3.5:9b, JSON schema | Invalid JSON: one retry, then the field is `unparsed`, never guessed. Quotes that fail `quote_in_source()` drop the field |
 | match | `RedactedDocument` (skeleton: whole text; later: `Profile` chunks) + requirement id, text, kind, min_years (never weights) | `RequirementVerdict[]` (Met / Partial / Not shown / unparsed + quote + character span) | skeleton: qwen3.5:9b, one call for all requirements; later: BM25 + embeddings retrieve top-k chunks first | One verdict per id: missing ids are unparsed ("not judged"), unknown and duplicate ids are dropped and counted. A Met/Partial quote that fails `quote_in_source()` or comes from a line that reads like an instruction becomes "Not shown" |
@@ -43,11 +43,11 @@ flowchart LR
 ## Folder map
 ```
 backend/shortlistlens/
-  api/            FastAPI routes (Phase 6), bound to 127.0.0.1
+  api/            app.py: FastAPI recruiter app bound to 127.0.0.1; static/: one-page UI (ADR-010)
   pipeline/       parse.py redact.py extract.py match.py depth.py checks.py score.py verify/ (Phase 5)
   prompts/        versioned prompt files (extract_v1.md …); change only via the prompt-change skill
   schemas.py      Pydantic models named in the table above
-  store.py        SQLAlchemy + SQLite (scoring tables and identity tables kept separate)
+  store.py        stdlib sqlite3 in local app-data: requisitions, candidates (redacted text only), append-only audit log
   llm.py          Ollama client: JSON-schema output, thinking off, retries, run log
   evidence.py     quote_in_source(), spans, quote classes, instruction-like lines
   screen.py       one resume end to end (at most 3 LLM calls)
@@ -55,7 +55,7 @@ backend/shortlistlens/
 eval/  datasets/ (dev/, test/)  labels/ (dev/, test/)  runs/  RESULTS.md
 data/  synthetic/  external/ (gitignored: <id>/raw never read, <id>/sample, <id>/derived)  private/ (gitignored, blocked)
 scripts/  checks/  smoke_ollama.py
-web/  (Phase 6, Next.js)
+web/  (Next.js, only if the one-page UI is outgrown; ADR-010)
 ```
 
 ## What may leave the machine

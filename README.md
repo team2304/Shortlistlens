@@ -2,12 +2,28 @@
 
 **A local-first AI screening copilot that reads resumes the way a senior recruiter does, shows the evidence for every judgement, and leaves every decision to a human.**
 
-Status: in development. Phase 1 (evaluation foundation) is under way: a CLI pipeline (parse → redact → local LLM match → score in code) with batch mode, and labelled dev and test sets. There is no UI yet.
+Status: in development. Working today: a local recruiter web app and a CLI on one pipeline (parse .txt/.docx/.pdf → redact → local LLM extract and match → score in code), batch mode, and labelled dev and test sets for evaluation. Project depth, consistency questions and verification are later phases.
 
 **Runs CPU-only.** On the owner's laptop (no GPU), qwen3.5:9b takes about 1.5–3 minutes per resume, so the target is batch mode: 50 resumes overnight with progress shown and resume-on-restart (`python -m shortlistlens.cli batch`).
 
-## What it will do
-For one requisition at a time: a requirement-by-requirement verdict with a verbatim quote from the resume, a project-depth read, consistency checks phrased as questions to ask, consent-gated verification of public GitHub and certificate pages, interview probe questions, and a ranked shortlist the recruiter can override, with an audit log. Nothing is ever decided, sent or rejected automatically.
+## Run it
+Needs Python 3.12, [uv](https://docs.astral.sh/uv/) and [Ollama](https://ollama.com) with `qwen3.5:9b` pulled.
+
+```
+uv sync
+uv run python -m shortlistlens.api.app      # opens on http://127.0.0.1:8799/
+```
+
+In the app: **Load demo requisition**, then **Add synthetic demo resumes** (or upload your own .txt, .docx or .pdf). Each resume is redacted on upload and screened in the background by the local model. Click a candidate to see each requirement's verdict with its verbatim quote highlighted in the redacted resume. Override any verdict (a reason is required), dismiss the AI result, record your own decision, read the audit log and export the shortlist as CSV.
+
+- Data lives in your local app-data folder (`%LOCALAPPDATA%\ShortlistLens`; set `SHORTLISTLENS_HOME` to change it). Raw files are not stored, only the redacted text.
+- The server listens on 127.0.0.1 only. `SHORTLISTLENS_PORT` changes the port.
+- CLI: `uv run python -m shortlistlens.cli demo` (the synthetic demo set with its checks) or `... cli batch` for overnight runs.
+
+## What it does, and will do
+Today: a requirement-by-requirement verdict (Met / Partial / Not shown / Not judged) with a verbatim quote checked by code, a code-computed fit score, and a ranked shortlist the recruiter can override, with an audit log and CSV export.
+
+Planned: a project-depth read, consistency checks phrased as questions to ask, consent-gated verification of public GitHub and certificate pages, and interview probe questions. Nothing is ever decided, sent or rejected automatically.
 
 ## Privacy
 - Runs on your own machine. Resume text is processed only by local models (Ollama); it is never sent to a cloud or free LLM API.

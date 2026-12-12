@@ -65,3 +65,11 @@ Format: `ADR-NNN · date · decision · why · rejected`. Append only; to change
 - Rejected:
   - waiting for dev labels before switching extract (demo and smoke were the agreed bar for this change);
   - changing match before the merge (it could only be checked against v1 agreement).
+
+**ADR-010 · 2026-12-12 · A first recruiter app before Phases 2–5 finish; no-build UI**
+- Context: the owner had a hard deadline of about two hours and needed a usable, demonstrable product, not only a CLI.
+- Decision 1: a Phase 6 slice ships early on `feat/recruiter-app`. It has a FastAPI app bound to 127.0.0.1 (`backend/shortlistlens/api/app.py`) and one static page (`api/static/`) with requisition, upload, shortlist, evidence view, override, dismiss, decision, audit log and CSV export.
+- Decision 2: the UI is plain HTML/JS served by FastAPI, not Next.js, so there is no Node toolchain or npm install. The strict CSP allows only same-origin scripts, and the UI renders data with `textContent` only. Next.js stays the Phase 6 option if the UI outgrows one page.
+- Decision 3: the store uses stdlib `sqlite3`, not SQLAlchemy, with a database in the local app-data folder (`SHORTLISTLENS_HOME` overrides it). It keeps only redacted text, the hash and the file name; raw uploads and the IdentityRecord are not stored. The audit log is append-only.
+- Decision 4: parse accepts DOCX (zip of XML, with macros, DOCTYPE/entity declarations and inflate bombs refused) and text-layer PDF through pypdf (encrypted files, image-only files and files over 20 pages refused). Parse and redact run at upload, so refusals show at once; the worker runs only the model stages.
+- Not changed: Phases 2–5 keep their proof bars. The app shows today's pipeline (extract + match + code score); depth, checks and verification come later.
