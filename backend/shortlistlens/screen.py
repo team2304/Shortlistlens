@@ -12,10 +12,18 @@ from shortlistlens.evidence import instruction_spans, quote_in_source
 from shortlistlens.llm import CallRecord
 from shortlistlens.pipeline.extract import PROMPT, extract
 from shortlistlens.pipeline.match import MatchStats, match
-from shortlistlens.pipeline.parse import parse_text
+from shortlistlens.pipeline.parse import parse_upload
 from shortlistlens.pipeline.redact import redact
 from shortlistlens.pipeline.score import score
-from shortlistlens.schemas import FitScore, Profile, QuoteTally, RequirementVerdict, Requisition
+from shortlistlens.schemas import (
+    FitScore,
+    ParsedDocument,
+    Profile,
+    QuoteTally,
+    RedactedDocument,
+    RequirementVerdict,
+    Requisition,
+)
 
 MAX_CALLS_PER_RESUME = 3
 
@@ -35,6 +43,7 @@ class ScreenResult:
     shown_quotes_verified: tuple[int, int]  # (verified, shown) re-checked after the pipeline
     calls: list[CallRecord] = field(default_factory=list)
     seconds: float = 0.0
+    redacted_text: str = ""  # what the model saw; spans index into it
 
 
 def screen_one(
@@ -44,15 +53,39 @@ def screen_one(
     llm,
     today: date,
     extract_prompt: str | None = PROMPT,
+    filename: str = "resume.txt",
 ) -> ScreenResult:
     """extract_prompt=None switches extract off (match never reads it; ADR-008 decision 1)."""
+    parsed, redacted = prepare(raw, filename, doc_id)
+    return screen_redacted(
+        redacted, req, llm, today, extract_prompt,
+        sha256=parsed.sha256, format_chars_removed=parsed.format_chars_removed,
+    )  # fmt: skip
+
+
+def prepare(raw: bytes, filename: str, doc_id: str) -> tuple[ParsedDocument, RedactedDocument]:
+    """parse + redact, no model. The IdentityRecord is dropped here on purpose (hard rule 4)."""
+    parsed = parse_upload(raw, filename, doc_id=doc_id)
+    redacted, _identity = redact(parsed)
+    return parsed, redacted
+
+
+def screen_redacted(
+    redacted: RedactedDocument,
+    req: Requisition,
+    llm,
+    today: date,
+    extract_prompt: str | None = PROMPT,
+    sha256: str = "",
+    format_chars_removed: int = 0,
+) -> ScreenResult:
+    """The model stages: extract (optional) -> match -> score, on redacted text only."""
+    doc_id = redacted.doc_id
     start = time.perf_counter()
     first_log = len(getattr(llm, "log", []))
     llm.calls = 0
     llm.max_calls = MAX_CALLS_PER_RESUME
 
-    parsed = parse_text(raw, doc_id=doc_id)
-    redacted, _identity = redact(parsed)  # identity is kept out of scoring on purpose
     if extract_prompt is None:
         profile, extract_tally = Profile(doc_id=doc_id, status="skipped"), QuoteTally()
     else:
@@ -67,7 +100,7 @@ def screen_one(
 
     return ScreenResult(
         doc_id=doc_id,
-        sha256=parsed.sha256,
+        sha256=sha256,
         redaction_counts=redacted.redaction_counts,
         profile=profile,
         extract_tally=extract_tally,
@@ -75,8 +108,9 @@ def screen_one(
         match_stats=match_stats,
         fit=fit,
         instruction_lines=len(instruction_spans(redacted.text)),
-        format_chars_removed=parsed.format_chars_removed,
+        format_chars_removed=format_chars_removed,
         shown_quotes_verified=(verified, len(shown)),
         calls=list(getattr(llm, "log", [])[first_log:]),
         seconds=time.perf_counter() - start,
+        redacted_text=redacted.text,
     )
