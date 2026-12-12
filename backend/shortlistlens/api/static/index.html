@@ -9,14 +9,15 @@
 </head>
 <body>
   <header class="top">
-    <div class="brand">ShortlistLens <span class="sub">local screening copilot</span></div>
+    <div class="brand">Shortlist<span class="lens">Lens</span><span class="sub">Evidence-first screening · runs on this machine</span></div>
+    <div class="edition">Local model · redacted input<br>Every verdict carries a quote</div>
     <div class="banner" id="banner">Screening aid only. A recruiter makes every decision.</div>
   </header>
 
   <main class="layout">
     <aside class="side">
       <section class="card">
-        <h2>Requisition</h2>
+        <h2><span class="num">01</span>Requisition</h2>
         <select id="req-select" aria-label="Requisition"></select>
         <div class="req-summary" id="req-summary"></div>
         <button id="load-demo-req" class="secondary">Load demo requisition</button>
@@ -29,10 +30,10 @@
       </section>
 
       <section class="card">
-        <h2>Resumes</h2>
+        <h2><span class="num">02</span>Resumes</h2>
         <label class="upload">
           <input type="file" id="upload" multiple accept=".txt,.md,.docx,.pdf">
-          <span>Upload .txt, .docx or .pdf</span>
+          <span class="big">Drop resumes here, or click to choose</span><span class="small">.TXT · .DOCX · .PDF — up to 5 MB</span>
         </label>
         <button id="demo-resumes" class="secondary">Add synthetic demo resumes</button>
         <p class="hint">Files are parsed and redacted on this machine. Names, contact details,
@@ -42,7 +43,7 @@
       </section>
 
       <section class="card">
-        <h2>Records</h2>
+        <h2><span class="num">03</span>Records</h2>
         <a id="export" class="button secondary" href="#">Export shortlist (CSV)</a>
         <button id="show-audit" class="secondary">Show audit log</button>
       </section>
@@ -51,7 +52,7 @@
     <section class="content">
       <div class="card">
         <div class="row-between">
-          <h2>Shortlist</h2>
+          <h2>The shortlist</h2>
           <span id="queue" class="muted"></span>
         </div>
         <table class="list" id="list">
@@ -103,7 +104,7 @@
       </div>
 
       <div class="card hidden" id="audit">
-        <h2>Audit log</h2>
+        <h2>Audit log <span class="num">append-only</span></h2>
         <table class="list" id="audit-table">
           <thead><tr><th>When (UTC)</th><th>Who</th><th>Candidate</th><th>Action</th>
             <th>Detail</th></tr></thead>

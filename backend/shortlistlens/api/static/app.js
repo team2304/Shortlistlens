@@ -62,9 +62,13 @@ function renderReqSummary() {
   box.replaceChildren();
   $("export").href = r ? "/api/requisitions/" + encodeURIComponent(r.id) + "/export.csv" : "#";
   if (!r) return;
-  box.append(el("div", { text: r.level }));
-  for (const m of r.must_haves) box.append(el("div", { text: "• Must: " + m.text + " (w" + m.weight + ")" }));
-  for (const m of r.nice_to_haves) box.append(el("div", { text: "• Nice: " + m.text + " (w" + m.weight + ")" }));
+  box.append(el("div", { class: "level", text: r.level }));
+  const line = (tag, m) => el("div", { class: "line" },
+    el("span", { class: "tag " + tag, text: tag.toUpperCase() }),
+    el("span", { text: m.text }),
+    el("span", { class: "w", text: "w" + m.weight }));
+  for (const m of r.must_haves) box.append(line("must", m));
+  for (const m of r.nice_to_haves) box.append(line("nice", m));
   $("req-json").value = JSON.stringify(r, null, 2);
 }
 
@@ -120,20 +124,27 @@ async function refreshList() {
   const rows = await api("/api/requisitions/" + encodeURIComponent(state.rid) + "/candidates");
   const pending = rows.filter((r) => r.status === "queued" || r.status === "screening").length;
   $("queue").textContent = pending ? pending + " waiting for the local model (about 2-3 min each on CPU)" : "";
+  if (!rows.length) {
+    tbody.replaceChildren(el("tr", {}, el("td", { colspan: "6", class: "empty",
+      text: "No resumes yet. Upload some, or add the synthetic demo set." })));
+    return;
+  }
   tbody.replaceChildren(...rows.map((c, i) => {
     let ai;
     if (c.ai_dismissed) ai = el("span", { class: "dismissed", text: "dismissed by you" });
     else if (c.ai) {
-      ai = el("span", {}, el("span", { class: "score", text: String(c.ai.score) }));
+      const meter = el("span", { class: "meter" }, el("i"));
+      meter.firstChild.style.width = Math.max(0, Math.min(100, c.ai.score)) + "%";
+      ai = el("span", {}, el("span", { class: "score" }, String(c.ai.score), el("small", { text: "/100" })), meter);
       if (!c.ai.complete) ai.append(el("span", { class: "note", text: "incomplete: " + c.ai.unparsed.length + " not judged" }));
-    } else ai = el("span", { class: "muted", text: "-" });
+    } else ai = el("span", { class: "muted", text: "—" });
     const tr = el("tr", { onclick: () => select(c.id) },
-      el("td", { text: c.ai_dismissed ? "-" : String(i + 1) }),
-      el("td", {}, el("div", { text: "Candidate " + c.id }), el("span", { class: "note", text: c.filename })),
+      el("td", { class: "rank", text: c.ai_dismissed ? "–" : String(i + 1) }),
+      el("td", {}, el("div", { class: "cand", text: "Candidate " + c.id }), el("span", { class: "file", text: c.filename })),
       el("td", {}, pill(c.status), c.status_reason ? el("span", { class: "note", text: c.status_reason }) : null),
-      el("td", {}, ai),
-      el("td", { text: c.adjusted_score == null ? "-" : String(c.adjusted_score) }),
-      el("td", { text: DECISION[c.decision] || c.decision }));
+      el("td", { class: "score-cell" }, ai),
+      el("td", {}, c.adjusted_score == null ? el("span", { class: "muted", text: "—" }) : el("span", { class: "adjusted", text: String(c.adjusted_score) })),
+      el("td", {}, el("span", { class: "decision " + c.decision, text: DECISION[c.decision] || c.decision })));
     if (c.id === state.selected) tr.classList.add("sel");
     return tr;
   }));
@@ -190,7 +201,7 @@ async function select(cid) {
     sel.value = ov || "";
     sel.addEventListener("change", () => override(c.id, r.id, sel.value || null, ov || ""));
     return el("tr", {},
-      el("td", {}, el("div", { text: r.text }), el("span", { class: "tier", text: (r.tier === "must_have" ? "must-have" : "nice-to-have") + " · weight " + r.weight })),
+      el("td", {}, el("div", { class: "req-text", text: r.text }), el("span", { class: "tier" + (r.tier === "must_have" ? " must" : ""), text: (r.tier === "must_have" ? "must-have" : "nice-to-have") + " · weight " + r.weight })),
       el("td", {}, c.ai_dismissed ? el("span", { class: "dismissed", text: "dismissed" }) : pill(v.verdict, LABEL[v.verdict]),
         v.note ? el("span", { class: "note", text: v.note }) : null,
         v.reason ? el("span", { class: "note", text: v.reason }) : null),
@@ -214,7 +225,22 @@ async function select(cid) {
     };
     // Dates are left out of the summary: lined up, they expose gaps and age (hard rule 4).
     section("Experience", p.experience, (e) => e.title + " · " + e.organisation);
-    section("Skills", p.skills, (s) => s.skill + " — " + s.used_in.replace("_", " "));
+    // One tag per skill, keeping the strongest place it was used (job > project > coursework > listed).
+    const rankOf = { job: 0, project: 1, coursework: 2, listed_only: 3 };
+    const best = new Map();
+    for (const s of p.skills) {
+      const k = s.skill.trim().toLowerCase();
+      if (!best.has(k) || rankOf[s.used_in] < rankOf[best.get(k).used_in]) best.set(k, s);
+    }
+    if (best.size) {
+      prof.append(el("h3", { text: "Skills" }));
+      const wrap = el("div", { class: "chips" });
+      for (const s of [...best.values()].sort((a, b) => rankOf[a.used_in] - rankOf[b.used_in])) {
+        wrap.append(el("span", { class: "chip " + s.used_in, title: "“" + s.quote + "”" },
+          s.skill, el("em", { text: s.used_in === "listed_only" ? "listed" : s.used_in })));
+      }
+      prof.append(wrap);
+    }
     section("Projects", p.projects, (x) => x.name + (x.what_was_built ? ": " + x.what_was_built : ""));
     if (p.dropped_quotes) prof.append(el("p", { class: "note", text: p.dropped_quotes + " extracted items were left out because their quote was not found in the resume." }));
   }
