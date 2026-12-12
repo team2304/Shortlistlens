@@ -14,7 +14,7 @@
 - **The human decides.** The recruiter can override any verdict (a reason is required), dismiss the AI result and record their own decision. Every action goes to an append-only audit log, and the shortlist exports to CSV. Nothing rejects or contacts a candidate.
 - **Private by design.** Resumes are processed only by a local model (Ollama, qwen3.5:9b) on 127.0.0.1. No cloud LLM, no raw files stored.
 - **Measured, not claimed.** On 40 real public profiles (dev split), verdict agreement with the labels is **0.747** [95% CI 0.688–0.797] against **0.656** for a BM25 keyword baseline (preliminary; the labels are AI-made, see below).
-- **Engineered carefully.** 950+ tests, CI, guard hooks, and security and fairness reviews whose findings are fixed in the history.
+- **Engineered carefully.** 470+ tests, continuous integration, and security and fairness reviews whose findings are fixed in the history.
 
 Status: in development. Working today: the recruiter web app and a CLI on one pipeline (parse .txt/.docx/.pdf → redact → local LLM extract and match → score in code), batch mode, and labelled dev and test sets. Project-depth reads, consistency questions, verification and the held-out test evaluation are on the roadmap.
 
