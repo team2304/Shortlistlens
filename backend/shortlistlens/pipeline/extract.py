@@ -40,5 +40,8 @@ def extract(doc: RedactedDocument, llm, prompt: str = PROMPT) -> tuple[Profile, 
                 dropped += 1
             else:
                 kept[section].append(item)
-    profile = Profile(doc_id=doc.doc_id, status="ok", dropped_quotes=dropped, **kept)
+    returned = {section: len(getattr(out, section)) for section in sections}
+    profile = Profile(
+        doc_id=doc.doc_id, status="ok", dropped_quotes=dropped, returned=returned, **kept
+    )
     return profile, checker.tally

@@ -147,13 +147,14 @@ class Profile(_Strict):
     """Extracted facts whose quotes passed quote_in_source(); `unparsed` if the model failed."""
 
     doc_id: str
-    status: Literal["ok", "unparsed"]
+    status: Literal["ok", "unparsed", "skipped"]  # skipped: extract was switched off
     experience: list[ExperienceOut] = []
     skills: list[SkillOut] = []
     projects: list[ProjectOut | ProjectOutV2] = []
     education: list[EducationOut] = []
     certificates: list[CertificateOut] = []
     dropped_quotes: int = 0
+    returned: dict[str, int] = {}  # items the model returned per section, before checks
 
 
 # --- Matching and scoring ------------------------------------------------------------------

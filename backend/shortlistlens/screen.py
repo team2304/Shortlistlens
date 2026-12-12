@@ -38,8 +38,14 @@ class ScreenResult:
 
 
 def screen_one(
-    raw: bytes, doc_id: str, req: Requisition, llm, today: date, extract_prompt: str = PROMPT
+    raw: bytes,
+    doc_id: str,
+    req: Requisition,
+    llm,
+    today: date,
+    extract_prompt: str | None = PROMPT,
 ) -> ScreenResult:
+    """extract_prompt=None switches extract off (match never reads it; ADR-008 decision 1)."""
     start = time.perf_counter()
     first_log = len(getattr(llm, "log", []))
     llm.calls = 0
@@ -47,7 +53,10 @@ def screen_one(
 
     parsed = parse_text(raw, doc_id=doc_id)
     redacted, _identity = redact(parsed)  # identity is kept out of scoring on purpose
-    profile, extract_tally = extract(redacted, llm, prompt=extract_prompt)
+    if extract_prompt is None:
+        profile, extract_tally = Profile(doc_id=doc_id, status="skipped"), QuoteTally()
+    else:
+        profile, extract_tally = extract(redacted, llm, prompt=extract_prompt)
     verdicts, match_stats = match(redacted, req, llm, today=today)
     fit = score(verdicts, req)
 

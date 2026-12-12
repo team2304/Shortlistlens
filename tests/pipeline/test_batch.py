@@ -100,3 +100,14 @@ def test_the_batch_command_resumes_and_refuses_other_settings(tmp_path, monkeypa
     assert "3 of 3 already in the checkpoint" in capsys.readouterr().out
     assert cli.main([*args, "--model", "other:1b"]) == 2
     assert "refused" in capsys.readouterr().out
+
+
+def test_extract_off_makes_one_call_and_records_counts(tmp_path):
+    llm = LLM(model="m:test", transport=CannedTransport())
+    off = run_batch(FILES[:1], REQ, llm, date(2026, 12, 12), tmp_path / "off.jsonl",
+                    aggregate_only=True, settings=SETTINGS, extract_prompt=None,
+                    log=[].append)  # fmt: skip
+    assert [c["stage"] for c in off[0]["calls"]] == ["match"]
+    assert off[0]["profile_status"] == "skipped" and off[0]["extract_returned"] == {}
+    on = run(CannedTransport(), tmp_path / "on.jsonl")
+    assert on[0]["extract_returned"] == {"experience": 0, "skills": 0, "projects": 0}

@@ -208,6 +208,8 @@ def record_line(r: ScreenResult, aggregate_only: bool) -> dict:
         "shown_quotes_verified": list(r.shown_quotes_verified),
         "instruction_lines": r.instruction_lines,
         "format_chars_removed": r.format_chars_removed,
+        "profile_status": r.profile.status,
+        "extract_returned": r.profile.returned,  # counts only; for the cap-hit counts
         "seconds": round(r.seconds, 2),
         "calls": [
             {
