@@ -2,6 +2,7 @@
 
   python -m shortlistlens.cli screen --req REQ.json FILE...   screen resumes against a requisition
   python -m shortlistlens.cli demo                            the synthetic demo set, with checks
+  python -m shortlistlens.cli batch --req REQ.json FILE...    many resumes, progress, checkpoint
   python -m shortlistlens.cli compare RUN_A RUN_B             verdict agreement between two runs
 
 Screening aid only: it prints evidence and a computed score, in file order, never a rank or
@@ -353,6 +354,33 @@ def cmd_demo(args) -> int:
     return 0 if not leaked and reached else 1
 
 
+def cmd_batch(args) -> int:
+    from shortlistlens.batch import CheckpointMismatch, batch_aggregates, run_batch
+
+    paths = [Path(p) for p in args.files]
+    aggregate_only = args.aggregate_only or not all(is_synthetic(p) for p in paths)
+    req = Requisition.model_validate_json(Path(args.req).read_text(encoding="utf-8"))
+    today = date.fromisoformat(args.today) if args.today else date.today()
+    checkpoint = Path(args.checkpoint or RUNS / f"{safe_label(args.label)}.batch.raw.jsonl")
+    llm, _, cold, version = make_llm(args.model, args.unload)
+    settings = llm.settings() | {"extract_prompt": args.extract_prompt}
+    print(HEADER)
+    print(f"batch of {len(paths)}; requisition {req.id}; model {args.model}; Ollama {version}; "
+          f"aggregate-only {aggregate_only}; cold load {cold:.1f}s")  # fmt: skip
+    print(f"checkpoint: {shown_path(checkpoint)} (run the same command again to resume)")
+    try:
+        lines = run_batch(paths, req, llm, today, checkpoint, aggregate_only=aggregate_only,
+                          settings=settings, extract_prompt=args.extract_prompt)  # fmt: skip
+    except CheckpointMismatch as err:
+        print(f"refused: {err}")
+        return 2
+    agg = batch_aggregates(lines)
+    print("\n=== batch summary (file order; not a ranking) ===")
+    for key, value in agg.items():
+        print(f"  {key}: {value}")
+    return 0
+
+
 def cmd_compare(args) -> int:
     def load(path):
         lines = [json.loads(x) for x in Path(path).read_text(encoding="utf-8").splitlines()]
@@ -379,7 +407,14 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--label", default="screen")
     s.add_argument("--record-dir", default=str(RUNS))
     d = sub.add_parser("demo", help="run the synthetic demo set with its checks")
-    for p in (s, d):
+    b = sub.add_parser("batch", help="screen many resumes with progress and a checkpoint")
+    b.add_argument("--req", required=True)
+    b.add_argument("files", nargs="+")
+    b.add_argument("--aggregate-only", action="store_true")
+    b.add_argument("--label", default="batch")
+    b.add_argument("--checkpoint", help="checkpoint file (default eval/runs/LABEL.batch.raw.jsonl)")
+    b.add_argument("--today", help="reference date YYYY-MM-DD (keep it fixed when resuming)")
+    for p in (s, d, b):
         p.add_argument("--model", default=DEFAULT_MODEL)
         p.add_argument("--unload", help="unload this model from Ollama first (one model in RAM)")
         p.add_argument("--extract-prompt", default=PROMPT, choices=sorted(PROMPTS),
@@ -388,7 +423,8 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("run_a")
     c.add_argument("run_b")
     args = parser.parse_args(argv)
-    return {"screen": cmd_screen, "demo": cmd_demo, "compare": cmd_compare}[args.cmd](args)
+    commands = {"screen": cmd_screen, "demo": cmd_demo, "batch": cmd_batch, "compare": cmd_compare}
+    return commands[args.cmd](args)
 
 
 if __name__ == "__main__":
