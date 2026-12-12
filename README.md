@@ -16,6 +16,8 @@ uv run python -m shortlistlens.api.app      # opens on http://127.0.0.1:8799/
 
 In the app: **Load demo requisition**, then **Add synthetic demo resumes** (or upload your own .txt, .docx or .pdf). Each resume is redacted on upload and screened in the background by the local model. Click a candidate to see each requirement's verdict with its verbatim quote highlighted in the redacted resume. Override any verdict (a reason is required), dismiss the AI result, record your own decision, read the audit log and export the shortlist as CSV.
 
+![Evidence view: each requirement with the AI verdict, the verbatim quote and an override (synthetic resume)](docs/screenshots/evidence-view.jpg)
+
 - Data lives in your local app-data folder (`%LOCALAPPDATA%\ShortlistLens`; set `SHORTLISTLENS_HOME` to change it). Raw files are not stored, only the redacted text.
 - The server listens on 127.0.0.1 only. `SHORTLISTLENS_PORT` changes the port.
 - CLI: `uv run python -m shortlistlens.cli demo` (the synthetic demo set with its checks) or `... cli batch` for overnight runs.
