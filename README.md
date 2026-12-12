@@ -12,10 +12,10 @@ For one requisition at a time: a requirement-by-requirement verdict with a verba
 ## Privacy
 - Runs on your own machine. Resume text is processed only by local models (Ollama); it is never sent to a cloud or free LLM API.
 - This repository contains no real person's resume text. Tests, screenshots and the demo use synthetic resumes.
-- Names, contact details, gender words, college and city are redacted before anything is scored.
+- Names, contact details, gender words, college and city are redacted before anything is scored. How often a labelled protected attribute survives redaction on real profiles is measured in [eval/RESULTS.md](eval/RESULTS.md).
 
 ## How quality is measured (honesty statement)
-The evaluation labels are written by an AI reviewer (labeller: `talent-head (AI)`, a fictional senior-recruiter persona run on a different, larger model than the one under test), **not by a human recruiter**. The reviewer labels blind to the tool's output; the test labels were written before any model output existed. Re-labelling 10 real profiles in a fresh session gave 0.988 exact agreement (Cohen's kappa 0.978). That shows the guide is applied consistently; it is not agreement with a human. Results come only from recorded runs: see [eval/RESULTS.md](eval/RESULTS.md).
+The evaluation labels are written by an AI reviewer (labeller: `talent-head (AI)`, a fictional senior-recruiter persona run on a different, larger model than the one under test), **not by a human recruiter**. The reviewer labels blind to the tool's output; the test labels were written before any evaluation run. Re-labelling 10 real profiles in a fresh session gave 0.988 exact agreement (Cohen's kappa 0.978). That shows the guide is applied consistently; it is not agreement with a human. Results come only from recorded runs: see [eval/RESULTS.md](eval/RESULTS.md).
 
 **First dev numbers (real profiles, 40 items; tuning split, not a final result):** the BM25 keyword baseline agrees with the labels on 0.656 of requirement judgements [95% CI 0.591–0.719], macro-F1 0.449.
 

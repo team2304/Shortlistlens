@@ -20,9 +20,18 @@ BM25 can only say Met or Not shown, so every Partial label counts against it. It
 |---|---|---|---|---|---|
 | 80 | 0.988 | 0.978 | 0.969 / 1.00 / 1.00 | 0 | 9 of 10 |
 
-Caveat: the same model labelled both times, under a detailed guide. High self-agreement shows the guide is applied consistently; it is not agreement with a human recruiter.
+Caveats:
+- The same model labelled both times, under a detailed guide. High self-agreement shows the guide is applied consistently; it is not agreement with a human recruiter.
+- Timing: this re-label session ran after the BM25 dev run was written, which departs from LABELLING.md §1 ("all labelling finishes before the first dev eval run"). The labeller was told not to read `eval/runs/` or this file, and reported reading only the guide, the requisitions, the batch list and the 10 texts. The labels of record (dev and test) were all written before any eval run.
+- 4 of these 10 items were also touched by the 2026-12-12 guide-ruling re-label, so their first labels are already the second reading for some requirements.
+
+## Measurement notes
+- BM25 scores the parsed text, not the redacted text the pipeline sees. Names, college or age words can feed its rank score, so the two systems don't get identical input. BM25 is a keyword baseline for verdict agreement, not a fairness reference.
+- Leak survival counts a labelled leak as removed only if its whole labelled string is gone from the redacted text. A partial redaction (city removed, country kept) counts as removed, so the leak rate is a lower bound.
+- The pipeline dev run resumes from checkpoints across commits. Pipeline code (parse, redact, match, score, prompts) was unchanged between the start and end of each run below; only docs, tests and the eval runner changed.
 
 ## Not run yet
+- Redaction leak rate on real profiles: measured by the pipeline run below once it finishes; until then the README's redaction claim is a design statement, not a measured result.
 - qwen3.5:4b, and 9b with extract on: about 2–3 h of CPU each on the 60 dev items.
 - Real-track fairness swaps (plan task 12).
 - Test split: Phase 7 only, with Talent Head approval (hard rule 9).

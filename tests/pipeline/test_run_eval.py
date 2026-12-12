@@ -25,12 +25,12 @@ def test_an_approval_must_name_the_current_commit(tmp_path):
     (tmp_path / "eval/approvals").mkdir(parents=True)
     (tmp_path / "eval/approvals/test-0000000.md").write_text(run_eval.APPROVAL_LINE)
     try:
-        run_eval.check_approval(tmp_path, "test", sha)
+        run_eval.check_approval(tmp_path, "test", sha, clean=True)
         raise AssertionError("an approval for another commit was accepted")
     except run_eval.EvalRefused:
         pass
     (tmp_path / f"eval/approvals/test-{sha}.md").write_text(run_eval.APPROVAL_LINE)
-    run_eval.check_approval(tmp_path, "test", sha)
+    run_eval.check_approval(tmp_path, "test", sha, clean=True)
 
 
 def test_bm25_on_synthetic_dev_writes_metrics_and_items(tmp_path):
@@ -57,3 +57,14 @@ def test_the_pipeline_run_resumes_and_records_counts_only(tmp_path):
     llm.transport.chat = lambda body, inner=llm.transport.chat: (calls.append(1), inner(body))[1]
     assert run_eval.main(args, llm=llm) == 0
     assert calls == []  # every resume came from the checkpoint
+
+
+def test_a_dirty_tree_is_refused_for_the_test_split(tmp_path):
+    sha = run_eval.git_sha(ROOT)
+    (tmp_path / "eval/approvals").mkdir(parents=True)
+    (tmp_path / f"eval/approvals/test-{sha}.md").write_text(run_eval.APPROVAL_LINE)
+    try:
+        run_eval.check_approval(tmp_path, "test", sha, clean=False)
+        raise AssertionError("a dirty tree was accepted")
+    except run_eval.EvalRefused as err:
+        assert "clean" in str(err)

@@ -65,9 +65,17 @@ def git_sha(root: Path) -> str:
     return out.stdout.strip() or "nogit"
 
 
-def check_approval(root: Path, split: str, sha: str) -> None:
+def tree_is_clean(root: Path) -> bool:
+    out = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=root,  # noqa: S607
+                         capture_output=True, text=True, check=False)  # fmt: skip
+    return out.returncode == 0 and not out.stdout.strip()
+
+
+def check_approval(root: Path, split: str, sha: str, clean: bool | None = None) -> None:
     if split != "test":
         return
+    if not (tree_is_clean(root) if clean is None else clean):
+        raise EvalRefused("the test split runs only from a clean, committed tree; hard rule 9")
     record = root / "eval" / "approvals" / f"test-{sha}.md"
     if not record.is_file() or APPROVAL_LINE not in record.read_text(encoding="utf-8"):
         raise EvalRefused(
