@@ -15,6 +15,7 @@ import csv
 import hashlib
 import io
 import threading
+import time
 from collections.abc import Callable
 from datetime import date
 from pathlib import Path
@@ -26,11 +27,12 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from shortlistlens.isolate import prepare_isolated
 from shortlistlens.pipeline.extract import PROMPT
 from shortlistlens.pipeline.parse import MAX_UPLOAD_BYTES, ParseError
 from shortlistlens.pipeline.score import score
 from shortlistlens.schemas import RedactedDocument, RequirementVerdict, Requisition
-from shortlistlens.screen import prepare, screen_redacted
+from shortlistlens.screen import screen_redacted
 from shortlistlens.store import Store, default_home
 from shortlistlens.wording import shown_reason
 
@@ -40,6 +42,7 @@ DEMO = ROOT / "data" / "synthetic" / "demo"
 DEMO_REQ = DEMO / "req-python-backend-mid.json"
 HEADER = "Screening aid only. A recruiter makes every decision."
 CSRF_HEADER = "x-shortlistlens"
+VIEW_AUDIT_GAP_S = 300
 Decision = Literal["unreviewed", "shortlisted", "on_hold", "not_progressing"]
 OverrideVerdict = Literal["met", "partial", "not_shown"]
 
@@ -52,6 +55,10 @@ class OverrideIn(BaseModel):
 
 class DismissIn(BaseModel):
     dismissed: bool
+    reason: str = Field(min_length=3, max_length=500)
+
+
+class DeleteIn(BaseModel):
     reason: str = Field(min_length=3, max_length=500)
 
 
@@ -140,8 +147,9 @@ def recruiter_view(cand: dict, req: Requisition) -> dict:
         if v.requirement_id in cand["overrides"] else v
         for v in verdicts
     ]  # fmt: skip
+    fit = score(verdicts, req)  # current weights; the stored score may predate an edit
     out["ai"] = {
-        "score": res["fit"]["score"],
+        "score": fit.score,
         "complete": res["fit"]["complete"],
         "unparsed": res["fit"]["unparsed"],
         "unverified": res["fit"]["unverified"],
@@ -204,7 +212,7 @@ def create_app(
         ext = ext or ".txt"
         safe_name = f"{ext.lstrip('.')} file {sha[:8]}"
         try:
-            _parsed, redacted = prepare(raw, "upload" + ext, doc_id="upload")
+            redacted = prepare_isolated(raw, "upload" + ext, doc_id="upload")
         except ParseError as err:
             store.audit("system", "upload_refused", {"file": safe_name, "reason": str(err)},
                         requisition_id=rid)  # fmt: skip
@@ -294,9 +302,16 @@ def create_app(
 
         return sorted(rows, key=key)
 
+    last_view: dict[int, float] = {}
+
     @app.get("/api/candidates/{cid}")
     def candidate(cid: int):
         cand = get_cand(cid)
+        t = time.monotonic()
+        if t - last_view.get(cid, -1e9) > VIEW_AUDIT_GAP_S:  # one entry per viewing session
+            store.audit("recruiter", "candidate_viewed", {}, candidate_id=cid,
+                        requisition_id=cand["requisition_id"])  # fmt: skip
+        last_view[cid] = t
         req = get_req(cand["requisition_id"])
         out = recruiter_view(cand, req)
         out["redacted_text"] = cand["redacted_text"]
@@ -343,6 +358,14 @@ def create_app(
         store.update_review(cid, decision=body.decision, action="recruiter_decision",
                             detail={"before": cand["decision"], "after": body.decision,
                                     "reason": body.reason})  # fmt: skip
+        return {"ok": True}
+
+    @app.post("/api/candidates/{cid}/delete")
+    def delete(cid: int, body: DeleteIn):
+        cand = get_cand(cid)
+        if cand["status"] == "screening":
+            raise HTTPException(409, "wait until screening finishes")
+        store.delete_candidate(cid, body.reason)
         return {"ok": True}
 
     @app.post("/api/candidates/{cid}/retry")

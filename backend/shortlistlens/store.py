@@ -68,6 +68,7 @@ class Store:
         self.lock = threading.Lock()
         self.db = sqlite3.connect(path, check_same_thread=False)
         self.db.row_factory = sqlite3.Row
+        self.db.execute("PRAGMA secure_delete = ON")  # deleted rows are overwritten
         with self.lock:
             self.db.executescript(SCHEMA)
             # A crash mid-screening leaves rows "screening"; they go back to the queue.
@@ -111,9 +112,20 @@ class Store:
             )
             action = "requisition_updated" if old else "requisition_created"
             detail = {"title": req.title, "body_sha256": hashlib.sha256(body.encode()).hexdigest()}
+            requeued = 0
             if old:
                 detail["previous_body"] = json.loads(old["body"])  # lets a score change be traced
                 detail["body"] = json.loads(body)
+                if _judged_fields(detail["previous_body"]) != _judged_fields(detail["body"]):
+                    # The model judged different requirements: old verdicts no longer apply.
+                    cur = self.db.execute(
+                        "UPDATE candidates SET status = 'queued', status_reason = "
+                        "'requirements changed; screening again', result = NULL, overrides = '{}' "
+                        "WHERE requisition_id = ? AND status IN ('done', 'error')",
+                        (req.id,),
+                    )
+                    requeued = cur.rowcount
+                detail["results_requeued"] = requeued
             self._audit("recruiter", action, detail, requisition_id=req.id)
             self.db.commit()
 
@@ -199,6 +211,16 @@ class Store:
             ).fetchall()
         return [_row(r) for r in rows]
 
+    def delete_candidate(self, cid: int, reason: str) -> None:
+        """Removes the candidate's stored text and results; the audit keeps no content."""
+        with self.lock:
+            rid = self._rid(cid)
+            self.db.execute("DELETE FROM candidates WHERE id = ?", (cid,))
+            self._audit("recruiter", "candidate_deleted", {"reason": reason},
+                        candidate_id=cid, requisition_id=rid)  # fmt: skip
+            self.db.commit()
+            self.db.execute("VACUUM")
+
     def update_review(self, cid: int, *, overrides=None, ai_dismissed=None, decision=None,
                       action: str, detail: dict) -> None:  # fmt: skip
         with self.lock:
@@ -222,3 +244,11 @@ def _row(r: sqlite3.Row) -> dict:
     d["overrides"] = json.loads(d["overrides"])
     d["ai_dismissed"] = bool(d["ai_dismissed"])
     return d
+
+
+def _judged_fields(body: dict) -> list:
+    """What the model is asked about. Weights are left out: scores are recomputed by code."""
+    return [
+        (r["id"], r["text"], r["kind"], r.get("min_years"))
+        for r in body.get("must_haves", []) + body.get("nice_to_haves", [])
+    ]

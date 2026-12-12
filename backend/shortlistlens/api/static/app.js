@@ -284,6 +284,22 @@ async function setDecision() {
   await refreshList();
 }
 
+async function deleteCandidate() {
+  const cid = state.selected;
+  if (!confirm("Delete Candidate " + cid + "? The stored resume text and results are removed for good. The audit log keeps only that a deletion happened.")) return;
+  const reason = prompt("Reason for deleting (kept in the audit log):");
+  if (!reason || reason.trim().length < 3) return;
+  try {
+    await api("/api/candidates/" + cid + "/delete", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ reason: reason.trim() }),
+    });
+  } catch (e) { alert(e.message); return; }
+  state.selected = null;
+  $("detail").classList.add("hidden");
+  await refreshList();
+}
+
 async function retry() {
   await api("/api/candidates/" + state.selected + "/retry", { method: "POST" });
   await select(state.selected);
@@ -319,6 +335,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("dismiss").addEventListener("click", toggleDismiss);
   $("decision").addEventListener("change", setDecision);
   $("retry").addEventListener("click", retry);
+  $("delete").addEventListener("click", deleteCandidate);
   $("show-audit").addEventListener("click", showAudit);
   try {
     const meta = await api("/api/meta");

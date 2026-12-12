@@ -231,3 +231,6 @@ mark { background: linear-gradient(transparent 12%, var(--mark) 12%, var(--mark)
 .chip.project { border-color: var(--partial); }
 .chip.project em { color: var(--partial); }
 .chip.listed_only { border-style: dashed; color: var(--ink-2); }
+
+button.danger { background: transparent; color: var(--alert); border-color: var(--alert); }
+button.danger:hover { background: #f6e3df; }

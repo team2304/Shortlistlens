@@ -28,13 +28,13 @@ class ParseError(ValueError):
     """The input was refused; the message says why."""
 
 
-def _normalise(text: str, raw: bytes, doc_id: str) -> ParsedDocument:
+def _normalise(text: str, raw: bytes, doc_id: str, hidden: int = 0) -> ParsedDocument:
     text = text.replace("\r\n", "\n").replace("\r", "\n")
     text = _CONTROL.sub("", unicodedata.normalize("NFC", text))
     # Zero-width, bidi-override and tag characters can hide text from the recruiter and from
     # the instruction check; they carry no resume content, so they are dropped and counted.
     kept = "".join(c for c in text if unicodedata.category(c) != "Cf")
-    removed = len(text) - len(kept)
+    removed = len(text) - len(kept) + hidden
     if not kept.strip():
         raise ParseError("file is empty")
     if len(kept.encode()) > MAX_BYTES:
@@ -55,7 +55,7 @@ def parse_text(raw: bytes, doc_id: str) -> ParsedDocument:
     return _normalise(text, raw, doc_id)
 
 
-def _docx_text(raw: bytes) -> str:
+def _docx_text(raw: bytes) -> tuple[str, int]:
     try:
         z = zipfile.ZipFile(io.BytesIO(raw))
     except zipfile.BadZipFile as err:
@@ -81,17 +81,25 @@ def _docx_text(raw: bytes) -> str:
     except ElementTree.ParseError as err:
         raise ParseError("DOCX XML could not be read") from err
     lines = []
+    hidden = 0
     for p in root.iter(_W + "p"):
         parts = []
-        for el in p.iter():
-            if el.tag == _W + "t" and el.text:
-                parts.append(el.text)
-            elif el.tag == _W + "tab":
-                parts.append("\t")
-            elif el.tag in (_W + "br", _W + "cr"):
-                parts.append("\n")
+        for run in p.iter(_W + "r"):
+            # Hidden runs (w:vanish) are invisible to the recruiter but readable by a model:
+            # a channel for planted instructions. They are dropped and counted.
+            vanish = run.find(f"{_W}rPr/{_W}vanish")
+            if vanish is not None and vanish.get(_W + "val", "true") not in ("0", "false", "off"):
+                hidden += sum(len(t.text or "") for t in run.iter(_W + "t"))
+                continue
+            for el in run.iter():
+                if el.tag == _W + "t" and el.text:
+                    parts.append(el.text)
+                elif el.tag == _W + "tab":
+                    parts.append("\t")
+                elif el.tag in (_W + "br", _W + "cr"):
+                    parts.append("\n")
         lines.append("".join(parts))
-    return "\n".join(lines)
+    return "\n".join(lines), hidden
 
 
 def _pdf_text(raw: bytes) -> str:
@@ -126,7 +134,8 @@ def parse_upload(raw: bytes, filename: str, doc_id: str) -> ParsedDocument:
     if len(raw) > MAX_UPLOAD_BYTES:
         raise ParseError(f"file too large: {len(raw)} bytes (limit {MAX_UPLOAD_BYTES})")
     if ext == ".docx":
-        return _normalise(_docx_text(raw), raw, doc_id)
+        text, hidden = _docx_text(raw)
+        return _normalise(text, raw, doc_id, hidden)
     if ext == ".pdf":
         return _normalise(_pdf_text(raw), raw, doc_id)
     raise ParseError(f"unsupported file type {ext!r}; upload .txt, .docx or .pdf")

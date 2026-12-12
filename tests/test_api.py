@@ -216,3 +216,39 @@ def test_requisition_edit_is_audited_with_before_and_after(env):
            if a["action"] == "requisition_updated"][-1]  # fmt: skip
     assert upd["detail"]["body"]["must_haves"][0]["weight"] == 1
     assert upd["detail"]["previous_body"]["must_haves"][0]["weight"] != 1
+
+
+def test_delete_removes_text_and_audits_without_content(env):
+    client, app, _, rid = env
+    cid = upload(client, rid, "a.txt", b"Python developer since 2019 with Django").json()["id"]
+    app.state.worker.run_pending()
+    assert client.post(f"/api/candidates/{cid}/delete", headers=H,
+                       json={"reason": "candidate asked"}).status_code == 200  # fmt: skip
+    assert client.get(f"/api/candidates/{cid}").status_code == 404
+    log = client.get(f"/api/requisitions/{rid}/audit").json()
+    deleted = [a for a in log if a["action"] == "candidate_deleted"]
+    assert deleted and "Django" not in json.dumps(log)
+
+
+def test_requirement_change_requeues_and_weight_change_rescores(env):
+    client, app, _, rid = env
+    cid = upload(client, rid, "a.txt", (DEMO / "demo-02-partial.txt").read_bytes()).json()["id"]
+    app.state.worker.run_pending()
+    req = client.get("/api/demo/requisition").json()
+    req["nice_to_haves"][0]["weight"] = 9  # weight only: rescored, not re-screened
+    client.post("/api/requisitions", json=req, headers=H)
+    assert client.get(f"/api/candidates/{cid}").json()["status"] == "done"
+    req["must_haves"][0]["text"] = "5 or more years of Python"
+    client.post("/api/requisitions", json=req, headers=H)
+    c = client.get(f"/api/candidates/{cid}").json()
+    assert c["status"] == "queued" and c["ai"] is None
+
+
+def test_candidate_views_are_audited_once_per_session(env):
+    client, app, _, rid = env
+    cid = upload(client, rid, "a.txt", b"Python developer since 2019").json()["id"]
+    client.get(f"/api/candidates/{cid}")
+    client.get(f"/api/candidates/{cid}")
+    views = [a for a in client.get(f"/api/requisitions/{rid}/audit").json()
+             if a["action"] == "candidate_viewed"]  # fmt: skip
+    assert len(views) == 1
