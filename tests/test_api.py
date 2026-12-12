@@ -52,7 +52,7 @@ def env(tmp_path):
 
 
 def upload(client, rid, name, raw):
-    return client.post(f"/api/requisitions/{rid}/candidates", params={"filename": name},
+    return client.post(f"/api/requisitions/{rid}/candidates", params={"ext": Path(name).suffix},
                        content=raw, headers=H)  # fmt: skip
 
 
@@ -252,3 +252,29 @@ def test_candidate_views_are_audited_once_per_session(env):
     views = [a for a in client.get(f"/api/requisitions/{rid}/audit").json()
              if a["action"] == "candidate_viewed"]  # fmt: skip
     assert len(views) == 1
+
+
+def test_counts_follow_overrides(env):
+    client, app, _, rid = env
+    cid = upload(client, rid, "a.txt", (DEMO / "demo-01-strong.txt").read_bytes()).json()["id"]
+    app.state.worker.run_pending()
+    before = next(r for r in client.get(f"/api/requisitions/{rid}/candidates").json()
+                  if r["id"] == cid)["counts"]  # fmt: skip
+    req_id = client.get(f"/api/candidates/{cid}").json()["requirements"][0]["id"]
+    client.post(f"/api/candidates/{cid}/override", headers=H,
+                json={"requirement_id": req_id, "verdict": "not_shown",
+                      "reason": "checked by hand"})  # fmt: skip
+    after = next(r for r in client.get(f"/api/requisitions/{rid}/candidates").json()
+                 if r["id"] == cid)["counts"]  # fmt: skip
+    assert after["met"] == before["met"] - 1 and after["not_shown"] == before["not_shown"] + 1
+    assert sum(after.values()) == len(client.get(f"/api/candidates/{cid}").json()["requirements"])
+
+
+def test_a_file_name_sent_by_an_old_client_is_ignored(env):
+    client, app, _, rid = env
+    client.post(f"/api/requisitions/{rid}/candidates",
+                params={"filename": "Jane_Doe_CV.txt", "ext": ".txt"},
+                content=b"Python developer since 2019", headers=H)  # fmt: skip
+    rows = app.state.store.db.execute("SELECT * FROM candidates").fetchall()
+    log = client.get(f"/api/requisitions/{rid}/audit").text
+    assert "Jane" not in str([tuple(r) for r in rows]) and "Jane" not in log

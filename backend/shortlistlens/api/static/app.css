@@ -151,10 +151,10 @@ table.list tbody tr.sel { background: #eef3ee; box-shadow: inset 3px 0 0 var(--a
 .file { font: 11px/1 var(--mono); color: var(--ink-3); margin-top: 5px; display: block; }
 
 .score-cell { min-width: 150px; }
-.score { font: 600 22px/1 var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.score { font: 500 15px/1 var(--mono); color: var(--ink-3); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
 .score small { font-size: 11px; color: var(--ink-3); margin-left: 2px; letter-spacing: 0; }
-.meter { display: block; height: 4px; background: var(--rule); margin-top: 8px; width: 120px; }
-.meter > i { display: block; height: 100%; background: var(--accent); }
+.meter { display: block; height: 3px; background: var(--rule); margin-top: 7px; width: 90px; }
+.meter > i { display: block; height: 100%; background: var(--ink-3); }
 .adjusted { font: 600 16px/1 var(--mono); color: var(--partial); }
 
 /* --- stamps (verdicts and status) -------------------------------------------------------- */
@@ -234,3 +234,11 @@ mark { background: linear-gradient(transparent 12%, var(--mark) 12%, var(--mark)
 
 button.danger { background: transparent; color: var(--alert); border-color: var(--alert); }
 button.danger:hover { background: #f6e3df; }
+
+/* --- evidence counts lead the shortlist (anchoring guard) --------------------------------- */
+.counts { display: flex; flex-wrap: wrap; gap: 4px 10px; font: 600 13px/1.4 var(--serif); }
+.counts .c.met { color: var(--met); }
+.counts .c.partial { color: var(--partial); }
+.counts .c.none { color: var(--ink-3); font-weight: 400; }
+.banner-wrap { display: grid; gap: 6px; justify-items: end; }
+.caveat { font: 11px/1.2 var(--mono); color: var(--alert); letter-spacing: .02em; }

@@ -157,6 +157,11 @@ def recruiter_view(cand: dict, req: Requisition) -> dict:
         "instruction_lines": res.get("instruction_lines", 0),
     }
     out["adjusted_score"] = score(adjusted, req).score if cand["overrides"] else None
+    # Evidence first (Talent Head, Phase 6a): counts of the recruiter-adjusted verdicts.
+    by_id = {v.requirement_id: v.verdict for v in adjusted}
+    out["counts"] = {k: 0 for k in ("met", "partial", "not_shown", "unparsed")}
+    for r, _tier in req.requirements():
+        out["counts"][by_id.get(r.id, "unparsed")] += 1
     return out
 
 
@@ -204,11 +209,13 @@ def create_app(
             raise HTTPException(404, "candidate not found")
         return cand
 
-    def enqueue(rid: str, filename: str, raw: bytes) -> dict:
+    def enqueue(rid: str, ext: str, raw: bytes) -> dict:
         sha = hashlib.sha256(raw).hexdigest()
         # File names often carry the candidate's name (Firstname_Lastname_CV.pdf). Only the
         # extension is used; the recruiter sees "<type> file <short hash>" (hard rule 4).
-        ext = "".join(ch for ch in Path(filename).suffix.lower() if ch.isalnum() or ch == ".")
+        # Only the extension is ever received: file names often carry the candidate's name.
+        ext = "." + "".join(ch for ch in ext.lower() if ch.isalnum())[:8]
+        ext = "" if ext == "." else ext
         ext = ext or ".txt"
         safe_name = f"{ext.lstrip('.')} file {sha[:8]}"
         try:
@@ -265,13 +272,13 @@ def create_app(
         get_req(rid)
         out = []
         for path in sorted(DEMO.glob("demo-*.txt")):  # synthetic resumes only
-            out.append(enqueue(rid, path.name, path.read_bytes()))
+            out.append(enqueue(rid, path.suffix, path.read_bytes()))
         return out
 
     # --- candidates ------------------------------------------------------------------------
 
     @app.post("/api/requisitions/{rid}/candidates")
-    async def upload(rid: str, request: Request, filename: str):
+    async def upload(rid: str, request: Request, ext: str = ".txt"):
         get_req(rid)
         try:
             size = int(request.headers.get("content-length") or 0)
@@ -285,7 +292,7 @@ def create_app(
             if len(body) > MAX_UPLOAD_BYTES:
                 raise HTTPException(413, f"file too large (limit {MAX_UPLOAD_BYTES} bytes)")
         # Parsing is CPU-bound; keep it off the event loop so one file can't freeze the UI.
-        return await run_in_threadpool(enqueue, rid, filename, bytes(body))
+        return await run_in_threadpool(enqueue, rid, ext, bytes(body))
 
     @app.get("/api/requisitions/{rid}/candidates")
     def list_candidates(rid: str):

@@ -99,7 +99,7 @@ async function upload(files) {
   for (const f of files) {
     try {
       const r = await api("/api/requisitions/" + encodeURIComponent(state.rid) +
-        "/candidates?filename=" + encodeURIComponent(f.name),
+        "/candidates?ext=" + encodeURIComponent((f.name.match(/\.[A-Za-z0-9]+$/) || [".txt"])[0]),
       { method: "POST", body: f, headers: { "Content-Type": "application/octet-stream" } });
       lines.push(f.name + ": " + (r.created ? "queued for screening" : "already uploaded"));
     } catch (e) { lines.push(f.name + ": " + e.message); }
@@ -125,7 +125,7 @@ async function refreshList() {
   const pending = rows.filter((r) => r.status === "queued" || r.status === "screening").length;
   $("queue").textContent = pending ? pending + " waiting for the local model (about 2-3 min each on CPU)" : "";
   if (!rows.length) {
-    tbody.replaceChildren(el("tr", {}, el("td", { colspan: "6", class: "empty",
+    tbody.replaceChildren(el("tr", {}, el("td", { colspan: "7", class: "empty",
       text: "No resumes yet. Upload some, or add the synthetic demo set." })));
     return;
   }
@@ -142,6 +142,7 @@ async function refreshList() {
       el("td", { class: "rank", text: c.ai_dismissed ? "–" : String(i + 1) }),
       el("td", {}, el("div", { class: "cand", text: "Candidate " + c.id }), el("span", { class: "file", text: c.filename })),
       el("td", {}, pill(c.status), c.status_reason ? el("span", { class: "note", text: c.status_reason }) : null),
+      el("td", {}, evidence(c)),
       el("td", { class: "score-cell" }, ai),
       el("td", {}, c.adjusted_score == null ? el("span", { class: "muted", text: "—" }) : el("span", { class: "adjusted", text: String(c.adjusted_score) })),
       el("td", {}, el("span", { class: "decision " + c.decision, text: DECISION[c.decision] || c.decision })));
@@ -152,6 +153,17 @@ async function refreshList() {
     const cur = rows.find((r) => r.id === state.selected);
     if (cur && cur.status !== state.selectedStatus) await select(state.selected);
   }
+}
+
+function evidence(c) {
+  if (!c.counts || !c.ai) return el("span", { class: "muted", text: "—" });
+  const n = c.counts;
+  const box = el("span", { class: "counts" },
+    el("span", { class: "c met", text: n.met + " Met" }),
+    el("span", { class: "c partial", text: n.partial + " Partial" }),
+    el("span", { class: "c none", text: n.not_shown + " Not shown" }));
+  if (n.unparsed) box.append(el("span", { class: "c none", text: n.unparsed + " Not judged" }));
+  return box;
 }
 
 // --- detail ---------------------------------------------------------------------------------
