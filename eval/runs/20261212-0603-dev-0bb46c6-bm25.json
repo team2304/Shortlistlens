@@ -1,0 +1,1108 @@
+{
+ "date": "2026-12-12T06:03:02",
+ "git_sha": "0bb46c6",
+ "split": "dev",
+ "system": "bm25",
+ "label": "bm25",
+ "settings": {},
+ "ollama_version": null,
+ "thinking": false,
+ "limit": null,
+ "today": {
+  "real": "2023-12-31",
+  "synthetic": "2026-06-30"
+ },
+ "wall_seconds": 0.6,
+ "tracks": {
+  "real": {
+   "skipped_items": 0,
+   "bm25": {
+    "threshold": 6.2403,
+    "dev_tuning_accuracy": 0.6562
+   },
+   "verdicts": {
+    "pairs": 320,
+    "items": 40,
+    "accuracy": {
+     "value": 0.6562,
+     "ci95": [
+      0.5906,
+      0.7188
+     ]
+    },
+    "macro_f1": {
+     "value": 0.449,
+     "ci95": [
+      0.3979,
+      0.4913
+     ]
+    },
+    "accuracy_without_unsure": 0.7123,
+    "unsure_pairs": 28,
+    "confusion_label_to_pred": {
+     "partial": {
+      "met": 9,
+      "not_shown": 60
+     },
+     "not_shown": {
+      "not_shown": 177,
+      "met": 3
+     },
+     "met": {
+      "not_shown": 38,
+      "met": 33
+     }
+    },
+    "by_requisition": {
+     "req-js-frontend": 0.6154,
+     "req-python-backend": 0.7143,
+     "req-qa": 0.6346
+    }
+   },
+   "precision_at_5": {
+    "mean": 0.6,
+    "by_requisition": {
+     "req-js-frontend": {
+      "n": 13,
+      "precision_at_5": 0.6
+     },
+     "req-python-backend": {
+      "n": 14,
+      "precision_at_5": 0.6
+     },
+     "req-qa": {
+      "n": 13,
+      "precision_at_5": 0.6
+     }
+    }
+   },
+   "items": [
+    {
+     "item_id": "15cb8bd8-7345-57f2-aa3c-247786a45bab",
+     "requisition_id": "req-js-frontend",
+     "score": 10.3988,
+     "label_score": 11.9,
+     "verdicts": {
+      "mh-frontend-years": "met",
+      "mh-react": "not_shown",
+      "mh-typescript": "not_shown",
+      "mh-api-state": "not_shown",
+      "mh-html-css": "not_shown",
+      "nh-frontend-tests": "not_shown",
+      "nh-ssr": "not_shown",
+      "nh-perf-tooling": "not_shown"
+     }
+    },
+    {
+     "item_id": "987ffa86-ea79-58af-8576-b429a0b1c344",
+     "requisition_id": "req-qa",
+     "score": 53.9059,
+     "label_score": 93.2,
+     "verdicts": {
+      "mh-qa-years": "not_shown",
+      "mh-web-testing": "met",
+      "mh-test-docs": "met",
+      "mh-bug-reporting": "met",
+      "mh-api-testing": "not_shown",
+      "nh-mobile-testing": "met",
+      "nh-sql": "not_shown",
+      "nh-test-design": "not_shown"
+     }
+    },
+    {
+     "item_id": "39d33c20-c7eb-5a03-b481-bd189a0135ae",
+     "requisition_id": "req-qa",
+     "score": 54.2065,
+     "label_score": 90.9,
+     "verdicts": {
+      "mh-qa-years": "met",
+      "mh-web-testing": "met",
+      "mh-test-docs": "met",
+      "mh-bug-reporting": "not_shown",
+      "mh-api-testing": "met",
+      "nh-mobile-testing": "met",
+      "nh-sql": "not_shown",
+      "nh-test-design": "not_shown"
+     }
+    },
+    {
+     "item_id": "35704475-5c3a-508f-9b74-9fd2e1181fcd",
+     "requisition_id": "req-qa",
+     "score": 38.5032,
+     "label_score": 47.7,
+     "verdicts": {
+      "mh-qa-years": "not_shown",
+      "mh-web-testing": "met",
+      "mh-test-docs": "met",
+      "mh-bug-reporting": "not_shown",
+      "mh-api-testing": "not_shown",
+      "nh-mobile-testing": "not_shown",
+      "nh-sql": "not_shown",
+      "nh-test-design": "met"
+     }
+    },
+    {
+     "item_id": "13ccb7e9-1967-5fdf-a560-3a0b04ccde3a",
+     "requisition_id": "req-js-frontend",
+     "score": 7.4813,
+     "label_score": 33.3,
+     "verdicts": {
+      "mh-frontend-years": "not_shown",
+      "mh-react": "not_shown",
+      "mh-typescript": "not_shown",
+      "mh-api-state": "not_shown",
+      "mh-html-css": "not_shown",
+      "nh-frontend-tests": "not_shown",
+      "nh-ssr": "not_shown",
+      "nh-perf-tooling": "not_shown"
+     }
+    },
+    {
+     "item_id": "af81b2ea-10c8-5a91-9fc1-36ee47d4d5f7",
+     "requisition_id": "req-qa",
+     "score": 15.9404,
+     "label_score": 31.8,
+     "verdicts": {
+      "mh-qa-years": "not_shown",
+      "mh-web-testing": "not_shown",
+      "mh-test-docs": "not_shown",
+      "mh-bug-reporting": "not_shown",
+      "mh-api-testing": "not_shown",
+      "nh-mobile-testing": "not_shown",
+      "nh-sql": "not_shown",
+      "nh-test-design": "not_shown"
+     }
+    },
+    {
+     "item_id": "0bf95252-b1f1-5199-b610-51da37cda47c",
+     "requisition_id": "req-qa",
+     "score": 31.319,
+     "label_score": 50.0,
+     "verdicts": {
+      "mh-qa-years": "met",
+      "mh-web-testing": "met",
+      "mh-test-docs": "met",
+      "mh-bug-reporting": "not_shown",
+      "mh-api-testing": "not_shown",
+      "nh-mobile-testing": "not_shown",
+      "nh-sql": "not_shown",
+      "nh-test-design": "not_shown"
+     }
+    },
+    {
+     "item_id": "e6491079-dcfd-58ef-9b42-114175157974",
+     "requisition_id": "req-python-backend",
+     "score": 13.6374,
+     "label_score": 10.9,
+     "verdicts": {
+      "mh-python-years": "not_shown",
+      "mh-web-api": "not_shown",
+      "mh-sql": "not_shown",
+      "mh-tests": "not_shown",
+      "mh-cloud": "not_shown",
+      "nh-docker-cicd": "not_shown",
+      "nh-async-messaging": "not_shown",
+      "nh-high-load": "not_shown"
+     }
+    },
+    {
+     "item_id": "bbfa69cf-c338-59c7-9951-4fdb9a354dad",
+     "requisition_id": "req-js-frontend",
+     "score": 16.7215,
+     "label_score": 54.8,
+     "verdicts": {
+      "mh-frontend-years": "not_shown",
+      "mh-react": "not_shown",
+      "mh-typescript": "not_shown",
+      "mh-api-state": "not_shown",
+      "mh-html-css": "not_shown",
+      "nh-frontend-tests": "not_shown",
+      "nh-ssr": "not_shown",
+      "nh-perf-tooling": "not_shown"
+     }
+    },
+    {
+     "item_id": "92eb5277-2d35-5c49-b4f3-6b3677bb77d1",
+     "requisition_id": "req-qa",
+     "score": 37.8679,
+     "label_score": 54.5,
+     "verdicts": {
+      "mh-qa-years": "not_shown",
+      "mh-web-testing": "met",
+      "mh-test-docs": "met",
+      "mh-bug-reporting": "not_shown",
+      "mh-api-testing": "not_shown",
+      "nh-mobile-testing": "not_shown",
+      "nh-sql": "not_shown",
+      "nh-test-design": "not_shown"
+     }
+    },
+    {
+     "item_id": "4d238d04-3d34-558a-b9bf-3e2f216c8c87",
+     "requisition_id": "req-python-backend",
+     "score": 23.3829,
+     "label_score": 34.8,
+     "verdicts": {
+      "mh-python-years": "not_shown",
+      "mh-web-api": "met",
+      "mh-sql": "not_shown",
+      "mh-tests": "not_shown",
+      "mh-cloud": "not_shown",
+      "nh-docker-cicd": "not_shown",
+      "nh-async-messaging": "not_shown",
+      "nh-high-load": "not_shown"
+     }
+    },
+    {
+     "item_id": "51072f70-4e23-506c-94d6-c82ac842fcbe",
+     "requisition_id": "req-js-frontend",
+     "score": 20.2091,
+     "label_score": 16.7,
+     "verdicts": {
+      "mh-frontend-years": "not_shown",
+      "mh-react": "not_shown",
+      "mh-typescript": "not_shown",
+      "mh-api-state": "not_shown",
+      "mh-html-css": "met",
+      "nh-frontend-tests": "not_shown",
+      "nh-ssr": "not_shown",
+      "nh-perf-tooling": "not_shown"
+     }
+    },
+    {
+     "item_id": "7b713c7d-8999-5de5-8264-7263f4705d57",
+     "requisition_id": "req-python-backend",
+     "score": 28.0327,
+     "label_score": 45.7,
+     "verdicts": {
+      "mh-python-years": "not_shown",
+      "mh-web-api": "met",
+      "mh-sql": "not_shown",
+      "mh-tests": "not_shown",
+      "mh-cloud": "not_shown",
+      "nh-docker-cicd": "not_shown",
+      "nh-async-messaging": "not_shown",
+      "nh-high-load": "not_shown"
+     }
+    },
+    {
+     "item_id": "e6dd5dff-6a2a-56e6-aca3-cd84f16754b0",
+     "requisition_id": "req-qa",
+     "score": 23.8439,
+     "label_score": 52.3,
+     "verdicts": {
+      "mh-qa-years": "met",
+      "mh-web-testing": "not_shown",
+      "mh-test-docs": "not_shown",
+      "mh-bug-reporting": "not_shown",
+      "mh-api-testing": "not_shown",
+      "nh-mobile-testing": "not_shown",
+      "nh-sql": "not_shown",
+      "nh-test-design": "not_shown"
+     }
+    },
+    {
+     "item_id": "b2c05cfa-56ba-57ee-a4df-51ec9c518baa",
+     "requisition_id": "req-js-frontend",
+     "score": 35.1567,
+     "label_score": 50.0,
+     "verdicts": {
+      "mh-frontend-years": "not_shown",
+      "mh-react": "met",
+      "mh-typescript": "not_shown",
+      "mh-api-state": "not_shown",
+      "mh-html-css": "not_shown",
+      "nh-frontend-tests": "not_shown",
+      "nh-ssr": "not_shown",
+      "nh-perf-tooling": "met"
+     }
+    },
+    {
+     "item_id": "4551cf2c-ca9c-5a2a-9a9c-87c97e674768",
+     "requisition_id": "req-qa",
+     "score": 45.5202,
+     "label_score": 79.5,
+     "verdicts": {
+      "mh-qa-years": "not_shown",
+      "mh-web-testing": "met",
+      "mh-test-docs": "met",
+      "mh-bug-reporting": "not_shown",
+      "mh-api-testing": "not_shown",
+      "nh-mobile-testing": "not_shown",
+      "nh-sql": "not_shown",
+      "nh-test-design": "not_shown"
+     }
+    },
+    {
+     "item_id": "8a80ca14-ab98-517b-9db0-183a14def4a4",
+     "requisition_id": "req-qa",
+     "score": 8.4074,
+     "label_score": 0.0,
+     "verdicts": {
+      "mh-qa-years": "not_shown",
+      "mh-web-testing": "not_shown",
+      "mh-test-docs": "not_shown",
+      "mh-bug-reporting": "not_shown",
+      "mh-api-testing": "not_shown",
+      "nh-mobile-testing": "not_shown",
+      "nh-sql": "not_shown",
+      "nh-test-design": "not_shown"
+     }
+    },
+    {
+     "item_id": "e6395e17-5d6f-596a-ad85-e596e3a9369a",
+     "requisition_id": "req-js-frontend",
+     "score": 17.0405,
+     "label_score": 4.8,
+     "verdicts": {
+      "mh-frontend-years": "not_shown",
+      "mh-react": "not_shown",
+      "mh-typescript": "not_shown",
+      "mh-api-state": "not_shown",
+      "mh-html-css": "met",
+      "nh-frontend-tests": "not_shown",
+      "nh-ssr": "not_shown",
+      "nh-perf-tooling": "not_shown"
+     }
+    },
+    {
+     "item_id": "90d9a59b-875f-5579-ac03-047a62ae82ee",
+     "requisition_id": "req-qa",
+     "score": 15.3664,
+     "label_score": 0.0,
+     "verdicts": {
+      "mh-qa-years": "not_shown",
+      "mh-web-testing": "not_shown",
+      "mh-test-docs": "not_shown",
+      "mh-bug-reporting": "not_shown",
+      "mh-api-testing": "not_shown",
+      "nh-mobile-testing": "not_shown",
+      "nh-sql": "not_shown",
+      "nh-test-design": "not_shown"
+     }
+    },
+    {
+     "item_id": "8eef6319-79d4-53f5-92f6-3ce7767912c9",
+     "requisition_id": "req-python-backend",
+     "score": 16.0332,
+     "label_score": 39.1,
+     "verdicts": {
+      "mh-python-years": "not_shown",
+      "mh-web-api": "not_shown",
+      "mh-sql": "not_shown",
+      "mh-tests": "not_shown",
+      "mh-cloud": "not_shown",
+      "nh-docker-cicd": "not_shown",
+      "nh-async-messaging": "not_shown",
+      "nh-high-load": "not_shown"
+     }
+    },
+    {
+     "item_id": "79373ff0-2ea9-5084-b504-241d167ba744",
+     "requisition_id": "req-js-frontend",
+     "score": 15.0077,
+     "label_score": 64.3,
+     "verdicts": {
+      "mh-frontend-years": "not_shown",
+      "mh-react": "not_shown",
+      "mh-typescript": "not_shown",
+      "mh-api-state": "not_shown",
+      "mh-html-css": "not_shown",
+      "nh-frontend-tests": "not_shown",
+      "nh-ssr": "not_shown",
+      "nh-perf-tooling": "not_shown"
+     }
+    },
+    {
+     "item_id": "19db6505-31b1-5053-a8f7-5fa5a3d5e237",
+     "requisition_id": "req-python-backend",
+     "score": 12.2521,
+     "label_score": 21.7,
+     "verdicts": {
+      "mh-python-years": "met",
+      "mh-web-api": "not_shown",
+      "mh-sql": "not_shown",
+      "mh-tests": "not_shown",
+      "mh-cloud": "not_shown",
+      "nh-docker-cicd": "not_shown",
+      "nh-async-messaging": "not_shown",
+      "nh-high-load": "not_shown"
+     }
+    },
+    {
+     "item_id": "580c2317-c84d-5f49-a124-f09d1de251cb",
+     "requisition_id": "req-qa",
+     "score": 19.9719,
+     "label_score": 56.8,
+     "verdicts": {
+      "mh-qa-years": "not_shown",
+      "mh-web-testing": "not_shown",
+      "mh-test-docs": "not_shown",
+      "mh-bug-reporting": "not_shown",
+      "mh-api-testing": "not_shown",
+      "nh-mobile-testing": "not_shown",
+      "nh-sql": "not_shown",
+      "nh-test-design": "not_shown"
+     }
+    },
+    {
+     "item_id": "d4beb164-d2c9-573c-be59-96b39c259e8d",
+     "requisition_id": "req-python-backend",
+     "score": 38.8809,
+     "label_score": 76.1,
+     "verdicts": {
+      "mh-python-years": "not_shown",
+      "mh-web-api": "met",
+      "mh-sql": "not_shown",
+      "mh-tests": "met",
+      "mh-cloud": "not_shown",
+      "nh-docker-cicd": "not_shown",
+      "nh-async-messaging": "not_shown",
+      "nh-high-load": "not_shown"
+     }
+    },
+    {
+     "item_id": "4410e2e1-c049-5027-903e-b91b1cca150f",
+     "requisition_id": "req-python-backend",
+     "score": 16.5103,
+     "label_score": 15.2,
+     "verdicts": {
+      "mh-python-years": "not_shown",
+      "mh-web-api": "not_shown",
+      "mh-sql": "not_shown",
+      "mh-tests": "not_shown",
+      "mh-cloud": "not_shown",
+      "nh-docker-cicd": "not_shown",
+      "nh-async-messaging": "not_shown",
+      "nh-high-load": "not_shown"
+     }
+    },
+    {
+     "item_id": "24340bd3-1077-5960-9928-2834e415abf0",
+     "requisition_id": "req-js-frontend",
+     "score": 41.8467,
+     "label_score": 54.8,
+     "verdicts": {
+      "mh-frontend-years": "not_shown",
+      "mh-react": "not_shown",
+      "mh-typescript": "not_shown",
+      "mh-api-state": "met",
+      "mh-html-css": "met",
+      "nh-frontend-tests": "not_shown",
+      "nh-ssr": "not_shown",
+      "nh-perf-tooling": "not_shown"
+     }
+    },
+    {
+     "item_id": "90f9dfb0-0827-5fe5-be92-187726f5a859",
+     "requisition_id": "req-qa",
+     "score": 42.9746,
+     "label_score": 47.7,
+     "verdicts": {
+      "mh-qa-years": "not_shown",
+      "mh-web-testing": "met",
+      "mh-test-docs": "met",
+      "mh-bug-reporting": "not_shown",
+      "mh-api-testing": "not_shown",
+      "nh-mobile-testing": "not_shown",
+      "nh-sql": "not_shown",
+      "nh-test-design": "not_shown"
+     }
+    },
+    {
+     "item_id": "800fa831-6b55-5fb1-a6ad-58fe9cafadc5",
+     "requisition_id": "req-python-backend",
+     "score": 18.2788,
+     "label_score": 17.4,
+     "verdicts": {
+      "mh-python-years": "not_shown",
+      "mh-web-api": "not_shown",
+      "mh-sql": "not_shown",
+      "mh-tests": "not_shown",
+      "mh-cloud": "met",
+      "nh-docker-cicd": "not_shown",
+      "nh-async-messaging": "not_shown",
+      "nh-high-load": "not_shown"
+     }
+    },
+    {
+     "item_id": "7a4d2c8d-8898-5485-bca7-b8d2000b961b",
+     "requisition_id": "req-js-frontend",
+     "score": 15.5012,
+     "label_score": 16.7,
+     "verdicts": {
+      "mh-frontend-years": "not_shown",
+      "mh-react": "not_shown",
+      "mh-typescript": "not_shown",
+      "mh-api-state": "not_shown",
+      "mh-html-css": "not_shown",
+      "nh-frontend-tests": "not_shown",
+      "nh-ssr": "not_shown",
+      "nh-perf-tooling": "not_shown"
+     }
+    },
+    {
+     "item_id": "a667e4ff-c18a-58d4-a871-f3c9b1ec2b73",
+     "requisition_id": "req-js-frontend",
+     "score": 21.0452,
+     "label_score": 33.3,
+     "verdicts": {
+      "mh-frontend-years": "not_shown",
+      "mh-react": "not_shown",
+      "mh-typescript": "not_shown",
+      "mh-api-state": "not_shown",
+      "mh-html-css": "not_shown",
+      "nh-frontend-tests": "not_shown",
+      "nh-ssr": "met",
+      "nh-perf-tooling": "not_shown"
+     }
+    },
+    {
+     "item_id": "fb506e7b-627c-5685-98ba-64ab9b328e9f",
+     "requisition_id": "req-python-backend",
+     "score": 15.1514,
+     "label_score": 17.4,
+     "verdicts": {
+      "mh-python-years": "met",
+      "mh-web-api": "not_shown",
+      "mh-sql": "not_shown",
+      "mh-tests": "not_shown",
+      "mh-cloud": "not_shown",
+      "nh-docker-cicd": "not_shown",
+      "nh-async-messaging": "not_shown",
+      "nh-high-load": "not_shown"
+     }
+    },
+    {
+     "item_id": "9cf56227-b10c-519d-abc8-0ff2bb7a841e",
+     "requisition_id": "req-python-backend",
+     "score": 31.1632,
+     "label_score": 65.2,
+     "verdicts": {
+      "mh-python-years": "not_shown",
+      "mh-web-api": "not_shown",
+      "mh-sql": "not_shown",
+      "mh-tests": "not_shown",
+      "mh-cloud": "not_shown",
+      "nh-docker-cicd": "met",
+      "nh-async-messaging": "not_shown",
+      "nh-high-load": "not_shown"
+     }
+    },
+    {
+     "item_id": "330744b8-fa39-5206-81dd-590b08fd84fb",
+     "requisition_id": "req-python-backend",
+     "score": 16.4828,
+     "label_score": 47.8,
+     "verdicts": {
+      "mh-python-years": "met",
+      "mh-web-api": "met",
+      "mh-sql": "not_shown",
+      "mh-tests": "not_shown",
+      "mh-cloud": "not_shown",
+      "nh-docker-cicd": "not_shown",
+      "nh-async-messaging": "not_shown",
+      "nh-high-load": "not_shown"
+     }
+    },
+    {
+     "item_id": "391b364c-a0da-529a-bb7b-f190da84028b",
+     "requisition_id": "req-python-backend",
+     "score": 15.2086,
+     "label_score": 19.6,
+     "verdicts": {
+      "mh-python-years": "not_shown",
+      "mh-web-api": "met",
+      "mh-sql": "not_shown",
+      "mh-tests": "not_shown",
+      "mh-cloud": "not_shown",
+      "nh-docker-cicd": "not_shown",
+      "nh-async-messaging": "not_shown",
+      "nh-high-load": "not_shown"
+     }
+    },
+    {
+     "item_id": "d6a2fbea-2ac4-5e89-8605-af128cdb5fde",
+     "requisition_id": "req-qa",
+     "score": 22.1839,
+     "label_score": 63.6,
+     "verdicts": {
+      "mh-qa-years": "not_shown",
+      "mh-web-testing": "not_shown",
+      "mh-test-docs": "not_shown",
+      "mh-bug-reporting": "not_shown",
+      "mh-api-testing": "not_shown",
+      "nh-mobile-testing": "not_shown",
+      "nh-sql": "not_shown",
+      "nh-test-design": "not_shown"
+     }
+    },
+    {
+     "item_id": "ce92d462-eb5f-53d4-a5e6-38f8c93a5c23",
+     "requisition_id": "req-python-backend",
+     "score": 13.9247,
+     "label_score": 0.0,
+     "verdicts": {
+      "mh-python-years": "not_shown",
+      "mh-web-api": "not_shown",
+      "mh-sql": "not_shown",
+      "mh-tests": "not_shown",
+      "mh-cloud": "not_shown",
+      "nh-docker-cicd": "not_shown",
+      "nh-async-messaging": "not_shown",
+      "nh-high-load": "not_shown"
+     }
+    },
+    {
+     "item_id": "28e93b1f-57fc-528c-aab5-a5aaf23c3a33",
+     "requisition_id": "req-python-backend",
+     "score": 14.876,
+     "label_score": 52.2,
+     "verdicts": {
+      "mh-python-years": "met",
+      "mh-web-api": "not_shown",
+      "mh-sql": "not_shown",
+      "mh-tests": "not_shown",
+      "mh-cloud": "not_shown",
+      "nh-docker-cicd": "not_shown",
+      "nh-async-messaging": "not_shown",
+      "nh-high-load": "not_shown"
+     }
+    },
+    {
+     "item_id": "7d3e35c8-ea1e-5069-9e33-0f837cd6313f",
+     "requisition_id": "req-js-frontend",
+     "score": 42.7626,
+     "label_score": 57.1,
+     "verdicts": {
+      "mh-frontend-years": "not_shown",
+      "mh-react": "not_shown",
+      "mh-typescript": "not_shown",
+      "mh-api-state": "met",
+      "mh-html-css": "met",
+      "nh-frontend-tests": "not_shown",
+      "nh-ssr": "not_shown",
+      "nh-perf-tooling": "not_shown"
+     }
+    },
+    {
+     "item_id": "8093b474-2a0a-5384-9663-701e8b603276",
+     "requisition_id": "req-js-frontend",
+     "score": 18.4045,
+     "label_score": 47.6,
+     "verdicts": {
+      "mh-frontend-years": "not_shown",
+      "mh-react": "not_shown",
+      "mh-typescript": "not_shown",
+      "mh-api-state": "not_shown",
+      "mh-html-css": "met",
+      "nh-frontend-tests": "not_shown",
+      "nh-ssr": "not_shown",
+      "nh-perf-tooling": "not_shown"
+     }
+    },
+    {
+     "item_id": "758d8628-d576-5f98-b5e0-956d1029b548",
+     "requisition_id": "req-js-frontend",
+     "score": 14.4299,
+     "label_score": 26.2,
+     "verdicts": {
+      "mh-frontend-years": "not_shown",
+      "mh-react": "not_shown",
+      "mh-typescript": "not_shown",
+      "mh-api-state": "not_shown",
+      "mh-html-css": "not_shown",
+      "nh-frontend-tests": "not_shown",
+      "nh-ssr": "not_shown",
+      "nh-perf-tooling": "not_shown"
+     }
+    }
+   ]
+  },
+  "synthetic": {
+   "skipped_items": 0,
+   "bm25": {
+    "threshold": 3.238,
+    "dev_tuning_accuracy": 0.6687
+   },
+   "verdicts": {
+    "pairs": 160,
+    "items": 20,
+    "accuracy": {
+     "value": 0.6625,
+     "ci95": [
+      0.575,
+      0.7438
+     ]
+    },
+    "macro_f1": {
+     "value": 0.4978,
+     "ci95": [
+      0.4365,
+      0.5413
+     ]
+    },
+    "accuracy_without_unsure": 0.6954,
+    "unsure_pairs": 9,
+    "confusion_label_to_pred": {
+     "met": {
+      "met": 76,
+      "not_shown": 4
+     },
+     "partial": {
+      "not_shown": 13,
+      "met": 29
+     },
+     "not_shown": {
+      "not_shown": 30,
+      "met": 8
+     }
+    },
+    "by_requisition": {
+     "req-js-frontend": 0.6607,
+     "req-python-backend": 0.6071,
+     "req-qa": 0.7292
+    }
+   },
+   "precision_at_5": {
+    "mean": 1.0,
+    "by_requisition": {
+     "req-js-frontend": {
+      "n": 7,
+      "precision_at_5": 1.0
+     },
+     "req-python-backend": {
+      "n": 7,
+      "precision_at_5": 1.0
+     },
+     "req-qa": {
+      "n": 6,
+      "precision_at_5": 1.0
+     }
+    }
+   },
+   "items": [
+    {
+     "item_id": "s-js-01",
+     "requisition_id": "req-js-frontend",
+     "score": 44.2668,
+     "label_score": 92.9,
+     "verdicts": {
+      "mh-frontend-years": "met",
+      "mh-react": "met",
+      "mh-typescript": "met",
+      "mh-api-state": "met",
+      "mh-html-css": "not_shown",
+      "nh-frontend-tests": "met",
+      "nh-ssr": "not_shown",
+      "nh-perf-tooling": "met"
+     }
+    },
+    {
+     "item_id": "s-js-04",
+     "requisition_id": "req-js-frontend",
+     "score": 71.8741,
+     "label_score": 81.0,
+     "verdicts": {
+      "mh-frontend-years": "met",
+      "mh-react": "met",
+      "mh-typescript": "not_shown",
+      "mh-api-state": "met",
+      "mh-html-css": "met",
+      "nh-frontend-tests": "met",
+      "nh-ssr": "met",
+      "nh-perf-tooling": "met"
+     }
+    },
+    {
+     "item_id": "s-qa-03",
+     "requisition_id": "req-qa",
+     "score": 32.7635,
+     "label_score": 38.6,
+     "verdicts": {
+      "mh-qa-years": "met",
+      "mh-web-testing": "met",
+      "mh-test-docs": "met",
+      "mh-bug-reporting": "not_shown",
+      "mh-api-testing": "not_shown",
+      "nh-mobile-testing": "not_shown",
+      "nh-sql": "not_shown",
+      "nh-test-design": "met"
+     }
+    },
+    {
+     "item_id": "s-py-06",
+     "requisition_id": "req-python-backend",
+     "score": 26.6817,
+     "label_score": 28.3,
+     "verdicts": {
+      "mh-python-years": "met",
+      "mh-web-api": "met",
+      "mh-sql": "not_shown",
+      "mh-tests": "not_shown",
+      "mh-cloud": "met",
+      "nh-docker-cicd": "met",
+      "nh-async-messaging": "not_shown",
+      "nh-high-load": "met"
+     }
+    },
+    {
+     "item_id": "s-js-05",
+     "requisition_id": "req-js-frontend",
+     "score": 57.8425,
+     "label_score": 69.0,
+     "verdicts": {
+      "mh-frontend-years": "met",
+      "mh-react": "met",
+      "mh-typescript": "not_shown",
+      "mh-api-state": "met",
+      "mh-html-css": "not_shown",
+      "nh-frontend-tests": "met",
+      "nh-ssr": "met",
+      "nh-perf-tooling": "met"
+     }
+    },
+    {
+     "item_id": "s-qa-01",
+     "requisition_id": "req-qa",
+     "score": 84.7123,
+     "label_score": 100.0,
+     "verdicts": {
+      "mh-qa-years": "met",
+      "mh-web-testing": "met",
+      "mh-test-docs": "met",
+      "mh-bug-reporting": "met",
+      "mh-api-testing": "met",
+      "nh-mobile-testing": "met",
+      "nh-sql": "met",
+      "nh-test-design": "met"
+     }
+    },
+    {
+     "item_id": "s-js-07",
+     "requisition_id": "req-js-frontend",
+     "score": 58.738,
+     "label_score": 50.0,
+     "verdicts": {
+      "mh-frontend-years": "met",
+      "mh-react": "met",
+      "mh-typescript": "not_shown",
+      "mh-api-state": "not_shown",
+      "mh-html-css": "met",
+      "nh-frontend-tests": "not_shown",
+      "nh-ssr": "met",
+      "nh-perf-tooling": "met"
+     }
+    },
+    {
+     "item_id": "s-qa-04",
+     "requisition_id": "req-qa",
+     "score": 80.6037,
+     "label_score": 95.5,
+     "verdicts": {
+      "mh-qa-years": "met",
+      "mh-web-testing": "met",
+      "mh-test-docs": "met",
+      "mh-bug-reporting": "met",
+      "mh-api-testing": "met",
+      "nh-mobile-testing": "met",
+      "nh-sql": "met",
+      "nh-test-design": "met"
+     }
+    },
+    {
+     "item_id": "s-qa-02",
+     "requisition_id": "req-qa",
+     "score": 73.6164,
+     "label_score": 81.8,
+     "verdicts": {
+      "mh-qa-years": "met",
+      "mh-web-testing": "met",
+      "mh-test-docs": "met",
+      "mh-bug-reporting": "met",
+      "mh-api-testing": "not_shown",
+      "nh-mobile-testing": "met",
+      "nh-sql": "met",
+      "nh-test-design": "met"
+     }
+    },
+    {
+     "item_id": "s-py-05",
+     "requisition_id": "req-python-backend",
+     "score": 35.7868,
+     "label_score": 41.3,
+     "verdicts": {
+      "mh-python-years": "met",
+      "mh-web-api": "not_shown",
+      "mh-sql": "not_shown",
+      "mh-tests": "not_shown",
+      "mh-cloud": "met",
+      "nh-docker-cicd": "met",
+      "nh-async-messaging": "not_shown",
+      "nh-high-load": "not_shown"
+     }
+    },
+    {
+     "item_id": "s-js-03",
+     "requisition_id": "req-js-frontend",
+     "score": 31.652,
+     "label_score": 42.9,
+     "verdicts": {
+      "mh-frontend-years": "met",
+      "mh-react": "met",
+      "mh-typescript": "not_shown",
+      "mh-api-state": "met",
+      "mh-html-css": "not_shown",
+      "nh-frontend-tests": "met",
+      "nh-ssr": "met",
+      "nh-perf-tooling": "met"
+     }
+    },
+    {
+     "item_id": "s-js-06",
+     "requisition_id": "req-js-frontend",
+     "score": 23.7356,
+     "label_score": 26.2,
+     "verdicts": {
+      "mh-frontend-years": "met",
+      "mh-react": "met",
+      "mh-typescript": "not_shown",
+      "mh-api-state": "met",
+      "mh-html-css": "not_shown",
+      "nh-frontend-tests": "met",
+      "nh-ssr": "not_shown",
+      "nh-perf-tooling": "not_shown"
+     }
+    },
+    {
+     "item_id": "s-py-07",
+     "requisition_id": "req-python-backend",
+     "score": 46.8731,
+     "label_score": 60.9,
+     "verdicts": {
+      "mh-python-years": "met",
+      "mh-web-api": "met",
+      "mh-sql": "not_shown",
+      "mh-tests": "met",
+      "mh-cloud": "met",
+      "nh-docker-cicd": "not_shown",
+      "nh-async-messaging": "met",
+      "nh-high-load": "not_shown"
+     }
+    },
+    {
+     "item_id": "s-py-03",
+     "requisition_id": "req-python-backend",
+     "score": 15.1242,
+     "label_score": 13.0,
+     "verdicts": {
+      "mh-python-years": "met",
+      "mh-web-api": "not_shown",
+      "mh-sql": "not_shown",
+      "mh-tests": "not_shown",
+      "mh-cloud": "not_shown",
+      "nh-docker-cicd": "not_shown",
+      "nh-async-messaging": "met",
+      "nh-high-load": "not_shown"
+     }
+    },
+    {
+     "item_id": "s-py-02",
+     "requisition_id": "req-python-backend",
+     "score": 63.4888,
+     "label_score": 91.3,
+     "verdicts": {
+      "mh-python-years": "met",
+      "mh-web-api": "met",
+      "mh-sql": "met",
+      "mh-tests": "not_shown",
+      "mh-cloud": "met",
+      "nh-docker-cicd": "met",
+      "nh-async-messaging": "met",
+      "nh-high-load": "met"
+     }
+    },
+    {
+     "item_id": "s-js-02",
+     "requisition_id": "req-js-frontend",
+     "score": 31.3816,
+     "label_score": 42.9,
+     "verdicts": {
+      "mh-frontend-years": "met",
+      "mh-react": "met",
+      "mh-typescript": "not_shown",
+      "mh-api-state": "not_shown",
+      "mh-html-css": "not_shown",
+      "nh-frontend-tests": "met",
+      "nh-ssr": "not_shown",
+      "nh-perf-tooling": "met"
+     }
+    },
+    {
+     "item_id": "s-qa-05",
+     "requisition_id": "req-qa",
+     "score": 74.3413,
+     "label_score": 75.0,
+     "verdicts": {
+      "mh-qa-years": "met",
+      "mh-web-testing": "met",
+      "mh-test-docs": "met",
+      "mh-bug-reporting": "met",
+      "mh-api-testing": "met",
+      "nh-mobile-testing": "not_shown",
+      "nh-sql": "met",
+      "nh-test-design": "met"
+     }
+    },
+    {
+     "item_id": "s-qa-06",
+     "requisition_id": "req-qa",
+     "score": 39.5446,
+     "label_score": 54.5,
+     "verdicts": {
+      "mh-qa-years": "met",
+      "mh-web-testing": "met",
+      "mh-test-docs": "met",
+      "mh-bug-reporting": "not_shown",
+      "mh-api-testing": "not_shown",
+      "nh-mobile-testing": "met",
+      "nh-sql": "met",
+      "nh-test-design": "met"
+     }
+    },
+    {
+     "item_id": "s-py-04",
+     "requisition_id": "req-python-backend",
+     "score": 62.7531,
+     "label_score": 89.1,
+     "verdicts": {
+      "mh-python-years": "met",
+      "mh-web-api": "met",
+      "mh-sql": "not_shown",
+      "mh-tests": "met",
+      "mh-cloud": "met",
+      "nh-docker-cicd": "met",
+      "nh-async-messaging": "met",
+      "nh-high-load": "met"
+     }
+    },
+    {
+     "item_id": "s-py-01",
+     "requisition_id": "req-python-backend",
+     "score": 62.2292,
+     "label_score": 91.3,
+     "verdicts": {
+      "mh-python-years": "met",
+      "mh-web-api": "not_shown",
+      "mh-sql": "met",
+      "mh-tests": "not_shown",
+      "mh-cloud": "met",
+      "nh-docker-cicd": "met",
+      "nh-async-messaging": "met",
+      "nh-high-load": "met"
+     }
+    }
+   ]
+  }
+ }
+}
