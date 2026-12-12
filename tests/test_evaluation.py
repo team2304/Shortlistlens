@@ -94,3 +94,21 @@ def test_leak_survival_checks_every_labelled_span_in_the_redacted_text():
     assert out["tagged"]["items_any_surviving"] == 1
     assert json.dumps(out)  # serialisable, and it holds counts only
     assert "Kyiv" not in json.dumps(out)
+
+
+def test_cohen_kappa_and_self_consistency():
+    from shortlistlens.evaluation import cohen_kappa, self_consistency
+
+    assert cohen_kappa([row("met", "met"), row("not_shown", "not_shown")]) == 1.0
+    assert cohen_kappa([row("met", "not_shown"), row("not_shown", "met")]) < 0
+    old = [{"item_id": "a", "requisition_id": "req-qa", "status": "labelled",
+            "leaks": [{"code": "age", "span": [0, 1]}],
+            "verdicts": [{"requirement_id": "r1", "verdict": "met"},
+                         {"requirement_id": "r2", "verdict": "partial"}]}]  # fmt: skip
+    new = [{"item_id": "a", "requisition_id": "req-qa", "status": "labelled",
+            "leaks": [{"code": "age", "span": [0, 1]}],
+            "verdicts": [{"requirement_id": "r1", "verdict": "not_shown"},
+                         {"requirement_id": "r2", "verdict": "partial"}]}]  # fmt: skip
+    out = self_consistency(old, new, {"req-qa": "qa"})
+    assert out["exact_agreement"] == 0.5 and out["met_not_shown_swaps"] == 1
+    assert out["leak_codes_identical_items"] == 1 and out["by_family"] == {"qa": 0.5}

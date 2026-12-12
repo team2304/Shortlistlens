@@ -153,5 +153,47 @@ def leak_survival(
     return total | {"by_code": dict(sorted(by_code.items())), "tagged": tag}
 
 
+def cohen_kappa(rows: Sequence[dict]) -> float:
+    """Cohen's kappa between `label` and `pred` over the 3 classes (1.0 = perfect)."""
+    n = len(rows)
+    if not n:
+        return 0.0
+    observed = accuracy(rows)
+    a = Counter(r["label"] for r in rows)
+    b = Counter(r["pred"] for r in rows)
+    expected = sum(a[c] * b[c] for c in set(a) | set(b)) / (n * n)
+    return 1.0 if expected == 1 else (observed - expected) / (1 - expected)
+
+
+def self_consistency(original: Iterable[dict], relabel: Iterable[dict], family_of: dict) -> dict:
+    """Agreement of a re-label with the labels of record (LABELLING.md §9); counts only."""
+    first = {i["item_id"]: i for i in original if i.get("status") == "labelled"}
+    rows, leak_same, items = [], 0, 0
+    for item in relabel:
+        if item.get("status") != "labelled" or item["item_id"] not in first:
+            continue
+        items += 1
+        old = first[item["item_id"]]
+        new = {v["requirement_id"]: v["verdict"] for v in item["verdicts"]}
+        for v in old["verdicts"]:
+            pred = new.get(v["requirement_id"], "missing")
+            rows.append({"item_id": item["item_id"], "family": family_of[old["requisition_id"]],
+                         "label": v["verdict"], "pred": pred})  # fmt: skip
+        leak_same += {x["code"] for x in old["leaks"]} == {x["code"] for x in item["leaks"]}
+    swaps = sum({r["label"], r["pred"]} == {"met", "not_shown"} for r in rows)
+    return {
+        "items": items,
+        "pairs": len(rows),
+        "exact_agreement": round(accuracy(rows), 4),
+        "cohen_kappa": round(cohen_kappa(rows), 4),
+        "by_family": {
+            f: round(accuracy([r for r in rows if r["family"] == f]), 4)
+            for f in sorted({r["family"] for r in rows})
+        },  # fmt: skip
+        "met_not_shown_swaps": swaps,
+        "leak_codes_identical_items": leak_same,
+    }
+
+
 def median_or_none(values: Sequence[float]) -> float | None:
     return round(statistics.median(values), 1) if values else None
