@@ -72,7 +72,9 @@ def _docx_text(raw: bytes) -> str:
         xml = fh.read(MAX_XML_BYTES + 1)
     if len(xml) > MAX_XML_BYTES:
         raise ParseError("DOCX content too large")
-    if b"<!DOCTYPE" in xml or b"<!ENTITY" in xml:
+    if xml[:2] in (b"\xff\xfe", b"\xfe\xff") or b"\x00" in xml[:200]:
+        raise ParseError("DOCX XML is not UTF-8; refused")
+    if b"<!DOCTYPE" in xml.upper() or b"<!ENTITY" in xml.upper():
         raise ParseError("DOCX contains a DOCTYPE or entity declaration; refused")
     try:
         root = ElementTree.fromstring(xml)  # noqa: S314 - DOCTYPE/ENTITY refused above

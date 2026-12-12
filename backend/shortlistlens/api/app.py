@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
@@ -31,6 +32,7 @@ from shortlistlens.pipeline.score import score
 from shortlistlens.schemas import RedactedDocument, RequirementVerdict, Requisition
 from shortlistlens.screen import prepare, screen_redacted
 from shortlistlens.store import Store, default_home
+from shortlistlens.wording import shown_reason
 
 ROOT = Path(__file__).resolve().parents[3]
 STATIC = Path(__file__).resolve().parent / "static"
@@ -144,6 +146,7 @@ def recruiter_view(cand: dict, req: Requisition) -> dict:
         "unparsed": res["fit"]["unparsed"],
         "unverified": res["fit"]["unverified"],
         "quotes_verified": res["quotes_verified"],
+        "instruction_lines": res.get("instruction_lines", 0),
     }
     out["adjusted_score"] = score(adjusted, req).score if cand["overrides"] else None
     return out
@@ -155,13 +158,14 @@ def create_app(
     today: Callable[[], date] = date.today,
     start_worker: bool = True,
     extract_prompt: str | None = PROMPT,
+    extra_hosts: tuple[str, ...] = (),
 ) -> FastAPI:
     store = store or Store(default_home() / "shortlistlens.db")
     worker = Worker(store, llm_factory, today, extract_prompt)
     app = FastAPI(title="ShortlistLens", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.store, app.state.worker = store, worker
     app.add_middleware(TrustedHostMiddleware,
-                       allowed_hosts=["127.0.0.1", "localhost", "testserver"])  # fmt: skip
+                       allowed_hosts=["127.0.0.1", "localhost", *extra_hosts])  # fmt: skip
 
     @app.middleware("http")
     async def csrf_guard(request: Request, call_next):
@@ -194,13 +198,22 @@ def create_app(
 
     def enqueue(rid: str, filename: str, raw: bytes) -> dict:
         sha = hashlib.sha256(raw).hexdigest()
-        safe_name = Path(filename).name[:120] or "resume.txt"
+        # File names often carry the candidate's name (Firstname_Lastname_CV.pdf). Only the
+        # extension is used; the recruiter sees "<type> file <short hash>" (hard rule 4).
+        ext = "".join(ch for ch in Path(filename).suffix.lower() if ch.isalnum() or ch == ".")
+        ext = ext or ".txt"
+        safe_name = f"{ext.lstrip('.')} file {sha[:8]}"
         try:
-            _parsed, redacted = prepare(raw, safe_name, doc_id="upload")
+            _parsed, redacted = prepare(raw, "upload" + ext, doc_id="upload")
         except ParseError as err:
-            store.audit("system", "upload_refused", {"filename": safe_name, "reason": str(err)},
+            store.audit("system", "upload_refused", {"file": safe_name, "reason": str(err)},
                         requisition_id=rid)  # fmt: skip
             raise HTTPException(422, f"refused: {err}") from err
+        except Exception as err:  # noqa: BLE001 - a crafted file must not crash the app
+            reason = f"could not be read ({type(err).__name__})"
+            store.audit("system", "upload_refused", {"file": safe_name, "reason": reason},
+                        requisition_id=rid)  # fmt: skip
+            raise HTTPException(422, "refused: the file could not be read") from err
         cid, created = store.add_candidate(rid, safe_name, sha, redacted.text)
         if created:
             worker.wake.set()
@@ -252,7 +265,10 @@ def create_app(
     @app.post("/api/requisitions/{rid}/candidates")
     async def upload(rid: str, request: Request, filename: str):
         get_req(rid)
-        size = int(request.headers.get("content-length") or 0)
+        try:
+            size = int(request.headers.get("content-length") or 0)
+        except ValueError as err:
+            raise HTTPException(400, "bad Content-Length") from err
         if size > MAX_UPLOAD_BYTES:
             raise HTTPException(413, f"file too large (limit {MAX_UPLOAD_BYTES} bytes)")
         body = bytearray()
@@ -260,7 +276,8 @@ def create_app(
             body += chunk
             if len(body) > MAX_UPLOAD_BYTES:
                 raise HTTPException(413, f"file too large (limit {MAX_UPLOAD_BYTES} bytes)")
-        return enqueue(rid, filename, bytes(body))
+        # Parsing is CPU-bound; keep it off the event loop so one file can't freeze the UI.
+        return await run_in_threadpool(enqueue, rid, filename, bytes(body))
 
     @app.get("/api/requisitions/{rid}/candidates")
     def list_candidates(rid: str):
@@ -268,9 +285,12 @@ def create_app(
         rows = [recruiter_view(c, req) for c in store.candidates(rid)]
 
         def key(c):
+            # A dismissed AI result must not decide the order: those rows go last, by upload.
+            if c["ai_dismissed"]:
+                return (1, 0, c["id"])
             s = c["adjusted_score"] if c["adjusted_score"] is not None else (
                 c["ai"]["score"] if c["ai"] else -1)  # fmt: skip
-            return (-s, c["id"])
+            return (0, -s, c["id"])
 
         return sorted(rows, key=key)
 
@@ -280,7 +300,10 @@ def create_app(
         req = get_req(cand["requisition_id"])
         out = recruiter_view(cand, req)
         out["redacted_text"] = cand["redacted_text"]
-        out["verdicts"] = cand["result"]["verdicts"] if cand["result"] else []
+        out["verdicts"] = [
+            v | {"reason": shown_reason(v.get("reason", ""), bool(v.get("quote")))}
+            for v in (cand["result"]["verdicts"] if cand["result"] else [])
+        ]
         out["profile"] = cand["result"]["profile"] if cand["result"] else None
         out["requirements"] = [
             {"id": r.id, "text": r.text, "tier": t, "weight": r.weight}
@@ -358,7 +381,7 @@ def create_app(
                  (" (recruiter)" if r.id in c["overrides"] else ""))
                 for r in reqs
             ]  # fmt: skip
-            ai = c["ai"] or {}
+            ai = {} if c["ai_dismissed"] else (c["ai"] or {})  # a dismissed score stays out
             w.writerow([_cell(x) for x in [
                 c["id"], c["filename"], c["status"], ai.get("score", ""), ai.get("complete", ""),
                 c["adjusted_score"] if c["adjusted_score"] is not None else "",

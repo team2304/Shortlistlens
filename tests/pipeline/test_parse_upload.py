@@ -85,3 +85,10 @@ def test_unknown_extension_is_refused():
 def test_oversized_upload_is_refused():
     with pytest.raises(ParseError, match="too large"):
         parse_upload(b"a" * (MAX_BYTES * 30), "cv.pdf", doc_id="d10")
+
+
+def test_docx_utf16_xml_is_refused():
+    xml = '<?xml version="1.0" encoding="UTF-16"?><!DOCTYPE x [<!ENTITY a "b">]><d/>'
+    raw = docx_bytes([], {"word/document.xml": xml.encode("utf-16")})
+    with pytest.raises(ParseError, match="UTF-8"):
+        parse_upload(raw, "cv.docx", doc_id="d11")

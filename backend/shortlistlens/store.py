@@ -9,6 +9,7 @@ Privacy by construction:
 - The audit log is append-only: the store has no update or delete for it.
 """
 
+import hashlib
 import json
 import os
 import sqlite3
@@ -99,16 +100,21 @@ class Store:
 
     def put_requisition(self, req: Requisition) -> None:
         with self.lock:
-            exists = self.db.execute(
-                "SELECT 1 FROM requisitions WHERE id = ?", (req.id,)
+            old = self.db.execute(
+                "SELECT body FROM requisitions WHERE id = ?", (req.id,)
             ).fetchone()
+            body = req.model_dump_json()
             self.db.execute(
                 "INSERT INTO requisitions (id, body, created_at) VALUES (?, ?, ?) "
                 "ON CONFLICT(id) DO UPDATE SET body = excluded.body",
-                (req.id, req.model_dump_json(), now()),
+                (req.id, body, now()),
             )
-            action = "requisition_updated" if exists else "requisition_created"
-            self._audit("recruiter", action, {"title": req.title}, requisition_id=req.id)
+            action = "requisition_updated" if old else "requisition_created"
+            detail = {"title": req.title, "body_sha256": hashlib.sha256(body.encode()).hexdigest()}
+            if old:
+                detail["previous_body"] = json.loads(old["body"])  # lets a score change be traced
+                detail["body"] = json.loads(body)
+            self._audit("recruiter", action, detail, requisition_id=req.id)
             self.db.commit()
 
     def requisitions(self) -> list[Requisition]:

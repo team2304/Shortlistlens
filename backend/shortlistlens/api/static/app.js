@@ -128,7 +128,7 @@ async function refreshList() {
       if (!c.ai.complete) ai.append(el("span", { class: "note", text: "incomplete: " + c.ai.unparsed.length + " not judged" }));
     } else ai = el("span", { class: "muted", text: "-" });
     const tr = el("tr", { onclick: () => select(c.id) },
-      el("td", { text: String(i + 1) }),
+      el("td", { text: c.ai_dismissed ? "-" : String(i + 1) }),
       el("td", {}, el("div", { text: "Candidate " + c.id }), el("span", { class: "note", text: c.filename })),
       el("td", {}, pill(c.status), c.status_reason ? el("span", { class: "note", text: c.status_reason }) : null),
       el("td", {}, ai),
@@ -171,6 +171,8 @@ async function select(cid) {
     const [v, n] = c.ai.quotes_verified;
     status.push("AI score " + c.ai.score + "/100" + (c.adjusted_score != null ? " · adjusted by you: " + c.adjusted_score : "") +
       " · " + v + " of " + n + " quotes verified verbatim in the resume · model " + c.model);
+    if (c.ai.instruction_lines) status.push("Item to review: " + c.ai.instruction_lines +
+      " line(s) in this resume read like instructions to software. Quotes from those lines are not counted as evidence; please read them yourself.");
     if (c.ai_dismissed) status.push("You dismissed the AI result for this candidate; judge from the resume.");
   }
   msg("detail-status", status.join("\n"));
@@ -210,7 +212,8 @@ async function select(cid) {
       for (const it of items) ul.append(el("li", { text: fmt(it), title: "“" + it.quote + "”" }));
       prof.append(ul);
     };
-    section("Experience", p.experience, (e) => e.title + " · " + e.organisation + " (" + e.start + " – " + e.end + ")");
+    // Dates are left out of the summary: lined up, they expose gaps and age (hard rule 4).
+    section("Experience", p.experience, (e) => e.title + " · " + e.organisation);
     section("Skills", p.skills, (s) => s.skill + " — " + s.used_in.replace("_", " "));
     section("Projects", p.projects, (x) => x.name + (x.what_was_built ? ": " + x.what_was_built : ""));
     if (p.dropped_quotes) prof.append(el("p", { class: "note", text: p.dropped_quotes + " extracted items were left out because their quote was not found in the resume." }));

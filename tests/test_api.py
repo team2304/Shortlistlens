@@ -43,6 +43,7 @@ def env(tmp_path):
         llm_factory=lambda: LLM(model="test-local", transport=transport),
         today=lambda: date(2026, 12, 12),
         start_worker=False,
+        extra_hosts=("testserver",),
     )
     client = TestClient(app)
     demo = client.get("/api/demo/requisition").json()
@@ -140,7 +141,7 @@ def test_csv_export_guards_formula_cells(env):
     assert r.status_code == 200 and "attachment" in r.headers["content-disposition"]
     rows = list(csv.reader(io.StringIO(r.text)))
     assert rows[0][0].startswith("Screening aid only")
-    assert rows[2][1].startswith("'=")
+    assert "HYPERLINK" not in r.text  # the upload's file name is never kept
     assert _cell("-1") == "'-1" and _cell("ok") == "ok"
 
 
@@ -167,3 +168,51 @@ def test_security_headers_and_ui_served(env):
     assert client.get("/static/..%2F..%2Fstore.py").status_code == 404
     js = client.get("/static/app.js").text
     assert ".innerHTML" not in js and "insertAdjacentHTML" not in js
+
+
+def test_file_name_is_never_stored_or_shown(env):
+    client, app, _, rid = env
+    upload(client, rid, "Jordan_Rivera_CV.txt", b"Python developer since 2019 with Django")
+    app.state.worker.run_pending()
+    everything = (
+        client.get(f"/api/requisitions/{rid}/candidates").text
+        + client.get(f"/api/requisitions/{rid}/audit").text
+        + client.get(f"/api/requisitions/{rid}/export.csv").text
+    )
+    assert "Jordan" not in everything and "Rivera" not in everything
+
+
+def test_bad_content_length_is_refused(env):
+    client, _, _, rid = env
+    r = client.post(
+        f"/api/requisitions/{rid}/candidates",
+        params={"filename": "a.txt"},
+        content=b"x",
+        headers=H | {"Content-Length": "abc"},
+    )
+    assert r.status_code in (400, 422)
+
+
+def test_dismissed_result_is_unranked_and_kept_out_of_the_csv(env):
+    client, app, _, rid = env
+    a = upload(client, rid, "a.txt", (DEMO / "demo-01-strong.txt").read_bytes()).json()["id"]
+    b = upload(client, rid, "b.txt", (DEMO / "demo-03-weak.txt").read_bytes()).json()["id"]
+    app.state.worker.run_pending()
+    client.post(f"/api/candidates/{a}/dismiss-ai", headers=H,
+                json={"dismissed": True, "reason": "judging manually"})  # fmt: skip
+    rows = client.get(f"/api/requisitions/{rid}/candidates").json()
+    assert [r["id"] for r in rows] == [b, a]
+    lines = list(csv.reader(io.StringIO(client.get(f"/api/requisitions/{rid}/export.csv").text)))
+    dismissed = next(row for row in lines[2:] if row[0] == str(a))
+    assert dismissed[3] == "" and dismissed[6] == "True"
+
+
+def test_requisition_edit_is_audited_with_before_and_after(env):
+    client, _, _, rid = env
+    req = client.get("/api/demo/requisition").json()
+    req["must_haves"][0]["weight"] = 1
+    client.post("/api/requisitions", json=req, headers=H)
+    upd = [a for a in client.get(f"/api/requisitions/{rid}/audit").json()
+           if a["action"] == "requisition_updated"][-1]  # fmt: skip
+    assert upd["detail"]["body"]["must_haves"][0]["weight"] == 1
+    assert upd["detail"]["previous_body"]["must_haves"][0]["weight"] != 1
