@@ -71,18 +71,40 @@ def test_quotes_become_spans_and_the_file_validates(tmp_path):
     assert q2s.lc.check_file(out, tmp_path) == ([], [])
 
 
-def test_unmatched_and_ambiguous_quotes_write_nothing_and_print_no_text(tmp_path, capsys):
+def test_unmatched_quotes_write_nothing_and_print_no_text(tmp_path, capsys):
     bad = raw()
     bad["verdicts"][0]["quote"] = "Experience: 30 years"
-    bad["verdicts"][1]["quote"] = "e"
     assert run(tmp_path, [bad]) == 1
     printed = capsys.readouterr().out
-    assert "no exact match" in printed and "more than one match" in printed
-    assert "Experience: 30" not in printed
+    assert "no exact match" in printed and "Experience: 30" not in printed
     assert not (tmp_path / "eval/labels/dev/real.jsonl").exists()
+
+
+def test_a_repeated_quote_takes_the_first_occurrence_and_is_counted(tmp_path, capsys):
+    # Djinni profiles often repeat Highlights inside the CV (LABELLING.md §3).
+    twice = raw()
+    twice["verdicts"][1]["quote"] = "e"
+    assert run(tmp_path, [twice]) == 0
+    line = json.loads((tmp_path / "eval/labels/dev/real.jsonl").read_text().splitlines()[-1])
+    assert line["verdicts"][1]["span"] == [TEXT.index("e"), TEXT.index("e") + 1]
+    assert "1 quote(s) occur more than once" in capsys.readouterr().out
 
 
 def test_skipped_items_pass_through(tmp_path):
     skipped = {"item_id": "abc-1", "requisition_id": "req-qa", "status": "skipped",
                "skip_reason": "contact"}  # fmt: skip
     assert run(tmp_path, [skipped]) == 0
+
+
+def test_crlf_in_the_file_and_the_quote_maps_onto_the_parsed_text(tmp_path):
+    src = setup(tmp_path, [])
+    path = tmp_path / "data/external/djinni-cv-en/sample/dev/qa/abc-1.txt"
+    path.write_bytes(TEXT.replace("Tested web apps", "Tested\r\nweb apps").encode("utf-8"))
+    item = raw()
+    item["verdicts"][1]["quote"] = "Tested\r\nweb apps"
+    src.write_text(json.dumps(item) + "\n", encoding="utf-8")
+    assert q2s.main(["--split", "dev", "--track", "real", "--session", "s",
+                     "--root", str(tmp_path), str(src)]) == 0  # fmt: skip
+    line = json.loads((tmp_path / "eval/labels/dev/real.jsonl").read_text().splitlines()[-1])
+    parsed = q2s.lc.item_text(tmp_path, True, "dev", item)
+    assert parsed[slice(*line["verdicts"][1]["span"])] == "Tested\nweb apps"

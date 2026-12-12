@@ -56,7 +56,7 @@ Rules of reading:
 - **Never quote** a span that contains a name, contact detail or protected attribute (§6). Choose another span. If none exists, label from what remains.
 - **The main session converts each quote to a character span** `[start, end)` on the rendered item text, by exact match.
   - If there is no match, the quote goes back to the labeller to fix.
-  - If there are several matches, the labeller extends the quote until it is unique.
+  - If there are several matches, the labeller extends the quote until it is unique where that fits in 200 characters. Djinni profiles often repeat their Highlights inside the CV, so a repeat that can't be made unique takes its first occurrence; the converter counts these. Redaction must still remove every copy of a flagged leak.
   - Real-item quote text is never stored. It lives only in the session.
 - **`evidence_type`** (for error analysis):
   - `work`: a job;
@@ -124,7 +124,8 @@ Djinni profiles rarely have dated timelines, so the evidence is usually a stated
   - every span inside the rendered text, at most 200 characters;
   - leak codes from §6;
   - no text-bearing keys.
-- **Spans index the rendered sample text** for the pinned renderer version. A renderer change after labelling needs Talent Head approval, because spans would shift.
+- **Spans index the rendered sample text after parsing**: line endings normalised to LF, NFC, and control and format characters removed. That is the text the pipeline works on (`parse_text`), so spans are comparable with pipeline spans. Some real profiles keep CRLF inside their body lines; quotes may carry them, and the converter normalises the quote the same way.
+- **Spans and the renderer:** spans are tied to the pinned renderer version. A renderer change after labelling needs Talent Head approval, because spans would shift.
 - **Shortlist ranking:** the label top 5 for precision@5 is worked out by code from these verdicts and the requisition weights, using the pipeline's credit rule. There is no separate ranking label.
 
 ## 8. Changing labels

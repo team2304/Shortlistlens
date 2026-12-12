@@ -2,8 +2,9 @@
 
 The labeller returns verdicts with verbatim quotes. This script finds each quote in the item
 text by exact match and writes span-only label files; quote text is never written to the repo.
-A quote with no match, or with more than one match, is listed by id (never by text) so it can go
-back to the labeller. Nothing is written while any problem remains.
+A quote with no match is listed by id (never by text) so it can go back to the labeller, and
+nothing is written while any problem remains. A quote found more than once takes its first
+occurrence and is counted (Djinni profiles often repeat Highlights inside the CV).
 
 Usage:
   uv run python -I scripts/eval/quotes_to_spans.py --split dev --track real \
@@ -26,36 +27,44 @@ _spec = importlib.util.spec_from_file_location(
 lc = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(lc)
 
+parse_text = lc.parse_text
 SYNTHETIC_DATASET = "synthetic-s@5ff7af6"  # the commit that added track S
 
 
+REPEATED = "repeated"  # not a problem: the first occurrence is used (LABELLING.md §3)
+
+
 def locate(quote: str, text: str) -> tuple[list[int] | None, str | None]:
-    if not quote:
+    """Span of the first exact occurrence. A repeated quote is allowed (Djinni profiles often
+    repeat Highlights inside the CV) and flagged as REPEATED so it can be counted."""
+    if not quote.strip():
         return None, "empty quote"
+    quote = parse_text(quote.encode("utf-8"), doc_id="quote").text  # same normalisation as text
     first = text.find(quote)
     if first < 0:
         return None, "no exact match"
-    if text.find(quote, first + 1) >= 0:
-        return None, "more than one match; extend the quote"
-    return [first, first + len(quote)], None
+    repeated = text.find(quote, first + 1) >= 0
+    return [first, first + len(quote)], REPEATED if repeated else None
 
 
-def convert(raw: dict, text: str | None) -> tuple[dict, list[str]]:
-    """One labeller item to a label line, plus problems (ids and reasons only)."""
+def convert(raw: dict, text: str | None) -> tuple[dict, list[str], int]:
+    """One labeller item to a label line, problems (ids and reasons only), repeated quotes."""
     iid = raw.get("item_id", "?")
     if raw.get("status") == "skipped":
         return {k: raw[k] for k in ("item_id", "requisition_id", "status", "skip_reason")
-                if k in raw}, []  # fmt: skip
+                if k in raw}, [], 0  # fmt: skip
     if text is None:
-        return {}, [f"{iid}: item text not found"]
-    problems, verdicts, leaks = [], [], []
+        return {}, [f"{iid}: item text not found"], 0
+    problems, verdicts, leaks, repeats = [], [], [], 0
     for v in raw.get("verdicts", []):
         rid = v.get("requirement_id")
         out = {"requirement_id": rid, "verdict": v.get("verdict"), "span": None,
                "evidence_type": None}  # fmt: skip
         if v.get("verdict") in ("met", "partial"):
             span, why = locate(v.get("quote") or "", text)
-            if why:
+            if why == REPEATED:
+                repeats += 1
+            elif why:
                 problems.append(f"{iid} {rid}: {why}")
             out["span"], out["evidence_type"] = span, v.get("evidence_type")
         if v.get("unsure"):
@@ -63,12 +72,14 @@ def convert(raw: dict, text: str | None) -> tuple[dict, list[str]]:
         verdicts.append(out)
     for leak in raw.get("leaks", []):
         span, why = locate(leak.get("quote") or "", text)
-        if why:
+        if why == REPEATED:
+            repeats += 1
+        elif why:
             problems.append(f"{iid} leak {leak.get('code')}: {why}")
         leaks.append({"code": leak.get("code"), "span": span})
     line = {"item_id": iid, "requisition_id": raw.get("requisition_id"), "status": "labelled",
             "leaks": leaks, "verdicts": verdicts}  # fmt: skip
-    return line, problems
+    return line, problems, repeats
 
 
 def main(argv: list[str]) -> int:
@@ -82,15 +93,16 @@ def main(argv: list[str]) -> int:
     args = parser.parse_args(argv)
     real = args.track == "real"
     reqs = lc.requisitions(args.root)
-    lines, problems = [], []
+    lines, problems, repeats = [], [], 0
     for path in args.inputs:
         for raw_line in path.read_text(encoding="utf-8").splitlines():
             if not raw_line.strip():
                 continue
             raw = json.loads(raw_line)
             text = lc.item_text(args.root, real, args.split, raw)
-            line, found = convert(raw, text)
+            line, found, rep = convert(raw, text)
             problems += found
+            repeats += rep
             if line and not found:
                 problems += lc.check_item(line, reqs, text, raw.get("item_id", "?"))
             lines.append(line)
@@ -106,6 +118,8 @@ def main(argv: list[str]) -> int:
     body = [json.dumps(line, ensure_ascii=False) for line in lines]
     dest.write_text("\n".join(header + body) + "\n", encoding="utf-8", newline="\n")
     print(f"wrote {len(lines)} items to {dest.relative_to(args.root).as_posix()}")
+    if repeats:
+        print(f"{repeats} quote(s) occur more than once; the first occurrence was used")
     return 0
 
 

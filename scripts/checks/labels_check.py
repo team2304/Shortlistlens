@@ -21,6 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts" / "data"))
 from registry import PINS  # noqa: E402
+from shortlistlens.pipeline.parse import parse_text  # noqa: E402
 
 MAX_SPAN = 200
 VERDICTS = {"met", "partial", "not_shown"}
@@ -53,7 +54,9 @@ def item_text(root: Path, real: bool, split: str, item: dict) -> str | None:
         )
     else:
         path = root / "eval" / "datasets" / split / f"{item['item_id']}.txt"
-    return path.read_text(encoding="utf-8") if path.is_file() else None
+    # Spans index the parsed text (line endings normalised, NFC, format characters removed),
+    # the same text the pipeline works on (LABELLING.md §7).
+    return parse_text(path.read_bytes(), doc_id=item["item_id"]).text if path.is_file() else None
 
 
 def span_error(span, text: str | None) -> str | None:
